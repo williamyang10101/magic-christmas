@@ -1987,11 +1987,9 @@
     })();
 
     /* =====================================================================
-     * 4. 双轨真实圣诞音乐引擎（主背景欢快管弦乐 + 回忆/许愿轻柔钢琴曲自动切换）
-     *    - 主背景（main）：《We Wish You》欢快管弦圣诞曲（看圣诞树 / 烟花庆祝时播放）
-     *    - 轻柔轨（gentle）：《Silent Night（平安夜）》安静温柔钢琴版（点开照片/许愿/读信时自动切入）
-     *    - 使用标准 <audio loop playsinline> 绕开 iPhone 侧边静音键，首次点击同步双轨解锁；
-     *      桌面/安卓 650ms 丝滑淡入淡出，iOS 规避只读 volume 直接无缝切轨绝不叠音！
+     * 4. 欢快圣诞背景音乐引擎（单轨《We Wish You》管弦乐 + WebAudio 轻柔交互风铃）
+     *    使用标准 <audio loop playsinline> 绕开 iPhone 侧边静音键，手机/电脑稳响；
+     *    浏览照片、许愿、拆信全程连贯不切歌，仅在打开实况照片原声时自动暂停避让。
      * ===================================================================== */
     class ChristmasAudioEngine {
       constructor() {
@@ -2000,20 +1998,9 @@
         this.delayNode = null;
         this.bus = null;
         this.isPlaying = false;
-        this.mode = 'main'; // 'main' | 'gentle'
         this.onStateChange = null;
 
-        this.mainTargetVol = 0.84;
-        this.gentleTargetVol = 0.78;
-        this.fadeRaf = null;
-        this.primed = { main: false, gentle: false };
-        this.isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
-          || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-
-        this.tracks = {
-          main: this.createTrackAudio(window.__EMBEDDED_BGM_MAIN__ || './bgm_main.mp3?v=2', this.mainTargetVol),
-          gentle: this.createTrackAudio(window.__EMBEDDED_BGM_GENTLE__ || './bgm_gentle.mp3?v=silentnight', this.gentleTargetVol)
-        };
+        this.bgmAudio = this.createTrackAudio(window.__EMBEDDED_BGM_MAIN__ || './bgm_main.mp3?v=2', 0.84);
       }
 
       createTrackAudio(src, targetVol) {
@@ -2028,17 +2015,6 @@
           return audio;
         } catch (e) {
           return null;
-        }
-      }
-
-      getTargetVol(mode) {
-        return mode === 'gentle' ? this.gentleTargetVol : this.mainTargetVol;
-      }
-
-      cancelFade() {
-        if (this.fadeRaf) {
-          cancelAnimationFrame(this.fadeRaf);
-          this.fadeRaf = null;
         }
       }
 
@@ -2123,173 +2099,35 @@
       start() {
         this.initContext();
         if (this.isPlaying) return;
-        this.cancelFade();
         this.isPlaying = true;
-
-        const activeKey = this.mode === 'gentle' ? 'gentle' : 'main';
-        const standbyKey = activeKey === 'main' ? 'gentle' : 'main';
-        const activeAudio = this.tracks[activeKey];
-        const standbyAudio = this.tracks[standbyKey];
-
-        if (activeAudio) {
+        if (this.bgmAudio) {
           try {
-            activeAudio.muted = false;
-            activeAudio.volume = this.getTargetVol(activeKey);
-            const p = activeAudio.play();
+            this.bgmAudio.muted = false;
+            this.bgmAudio.volume = 0.84;
+            const p = this.bgmAudio.play();
             if (p && typeof p.then === 'function') {
               p.then(() => {
-                this.primed[activeKey] = true;
-                if (!this.isPlaying || this.mode !== activeKey) {
-                  try { activeAudio.pause(); } catch (e) {}
+                if (!this.isPlaying) {
+                  try { this.bgmAudio.pause(); } catch (e) {}
                 }
                 if (typeof this.onStateChange === 'function') this.onStateChange();
               }).catch(() => {
-                if (this.mode === activeKey) {
-                  this.isPlaying = false;
-                  if (typeof this.onStateChange === 'function') this.onStateChange();
-                }
+                this.isPlaying = false;
+                if (typeof this.onStateChange === 'function') this.onStateChange();
               });
             }
           } catch (e) {
             this.isPlaying = false;
           }
         }
-
-        // 在同一用户点击手势里静音预解锁备用音轨，确保 iPhone/微信后续自动切轨零拦截
-        if (standbyAudio && !this.primed[standbyKey]) {
-          try {
-            standbyAudio.muted = true;
-            standbyAudio.volume = 0;
-            const p2 = standbyAudio.play();
-            if (p2 && typeof p2.then === 'function') {
-              p2.then(() => {
-                this.primed[standbyKey] = true;
-                if (!this.isPlaying || this.mode !== standbyKey) {
-                  try {
-                    standbyAudio.pause();
-                    standbyAudio.currentTime = 0;
-                  } catch (e) {}
-                }
-                standbyAudio.muted = false;
-                standbyAudio.volume = this.getTargetVol(standbyKey);
-                if (typeof this.onStateChange === 'function') this.onStateChange();
-              }).catch(() => {
-                standbyAudio.muted = false;
-              });
-            } else {
-              standbyAudio.pause();
-              standbyAudio.muted = false;
-            }
-          } catch (e) {
-            standbyAudio.muted = false;
-          }
-        } else if (standbyAudio) {
-          try { standbyAudio.pause(); } catch (e) {}
-        }
-
-        if (typeof this.onStateChange === 'function') this.onStateChange();
-      }
-
-      setMode(nextMode) {
-        const targetKey = nextMode === 'gentle' ? 'gentle' : 'main';
-        if (this.mode === targetKey) return;
-        const prevKey = this.mode;
-        this.mode = targetKey;
-
-        if (!this.isPlaying) {
-          if (typeof this.onStateChange === 'function') this.onStateChange();
-          return;
-        }
-
-        this.cancelFade();
-        const fromAudio = this.tracks[prevKey];
-        const toAudio = this.tracks[targetKey];
-        const targetVol = this.getTargetVol(targetKey);
-
-        if (!toAudio) return;
-
-        // iOS 设备 audio.volume 只读恒为 1.0，必须直接暂停旧轨再播新轨，绝不能两首同时叠响
-        if (this.isIOS) {
-          if (fromAudio) {
-            try { fromAudio.pause(); } catch (e) {}
-          }
-          try {
-            toAudio.muted = false;
-            toAudio.volume = targetVol;
-            const p = toAudio.play();
-            if (p && typeof p.then === 'function') {
-              p.then(() => {
-                this.primed[targetKey] = true;
-                if (!this.isPlaying || this.mode !== targetKey) {
-                  try { toAudio.pause(); } catch (e) {}
-                }
-              }).catch(() => {});
-            }
-          } catch (e) {}
-          if (typeof this.onStateChange === 'function') this.onStateChange();
-          return;
-        }
-
-        // 桌面与安卓端：650ms 温柔交叉淡入淡出（Crossfade）
-        const startFromVol = fromAudio ? fromAudio.volume : 0;
-        try {
-          toAudio.muted = false;
-          toAudio.volume = 0.01;
-          const p = toAudio.play();
-          if (p && typeof p.then === 'function') {
-            p.then(() => {
-              this.primed[targetKey] = true;
-              if (!this.isPlaying || this.mode !== targetKey) {
-                try { toAudio.pause(); } catch (e) {}
-              }
-            }).catch(() => {});
-          }
-        } catch (e) {}
-
-        const startTime = performance.now();
-        const fadeMs = 650;
-        const step = (now) => {
-          if (!this.isPlaying || this.mode !== targetKey) {
-            this.fadeRaf = null;
-            return;
-          }
-          const t = Math.min(1, (now - startTime) / fadeMs);
-          const ease = t * t * (3 - 2 * t);
-          if (fromAudio) {
-            try { fromAudio.volume = Math.max(0, startFromVol * (1 - ease)); } catch (e) {}
-          }
-          try { toAudio.volume = Math.min(targetVol, Math.max(0.01, targetVol * ease)); } catch (e) {}
-          if (t < 1) {
-            this.fadeRaf = requestAnimationFrame(step);
-          } else {
-            this.fadeRaf = null;
-            if (fromAudio) {
-              try {
-                fromAudio.pause();
-                fromAudio.volume = this.getTargetVol(prevKey);
-              } catch (e) {}
-            }
-            try { toAudio.volume = targetVol; } catch (e) {}
-            if (typeof this.onStateChange === 'function') this.onStateChange();
-          }
-        };
-        this.fadeRaf = requestAnimationFrame(step);
         if (typeof this.onStateChange === 'function') this.onStateChange();
       }
 
       stop() {
-        this.cancelFade();
         this.isPlaying = false;
-        Object.keys(this.tracks).forEach((k) => {
-          const a = this.tracks[k];
-          if (a) {
-            try {
-              a.pause();
-              a.muted = false;
-              a.volume = this.getTargetVol(k);
-            } catch (e) {}
-          }
-        });
+        if (this.bgmAudio) {
+          try { this.bgmAudio.pause(); } catch (e) {}
+        }
         if (typeof this.onStateChange === 'function') this.onStateChange();
       }
 
@@ -2306,11 +2144,8 @@
       getDebugState() {
         return {
           isPlaying: this.isPlaying,
-          mode: this.mode,
-          mainPaused: this.tracks.main ? this.tracks.main.paused : true,
-          gentlePaused: this.tracks.gentle ? this.tracks.gentle.paused : true,
-          mainVol: this.tracks.main ? Number(this.tracks.main.volume.toFixed(2)) : 0,
-          gentleVol: this.tracks.gentle ? Number(this.tracks.gentle.volume.toFixed(2)) : 0
+          mainPaused: this.bgmAudio ? this.bgmAudio.paused : true,
+          mainVol: this.bgmAudio ? Number(this.bgmAudio.volume.toFixed(2)) : 0
         };
       }
 
@@ -4390,18 +4225,13 @@
         currentSlideIndex = slideIdx;
         renderPhotoModalContent();
         photoModal.classList.add('open');
-        syncBgmMode();
         audioEngine.playChime('soft');
       }
 
-      function closePhotoModal(triggerInviteIfReady = true, keepCurrentBgm = false) {
-        photoModal.classList.remove('open');
-        const willAutoOpenInvite = triggerInviteIfReady && viewedIds.size >= memories.length && memories.length > 0 && !inviteAutoShown;
-        if (!keepCurrentBgm && !willAutoOpenInvite) {
-          syncBgmMode();
-        }
+      function closePhotoModal(triggerInviteIfReady = true) {
         stopLiveVideoAndRestoreBgm();
-        if (willAutoOpenInvite) {
+        photoModal.classList.remove('open');
+        if (triggerInviteIfReady && viewedIds.size >= memories.length && memories.length > 0 && !inviteAutoShown) {
           inviteAutoShown = true;
           setTimeout(() => openInviteModal(true), 460);
         }
@@ -4448,11 +4278,11 @@
           return;
         }
         if (currentModalIndex === memories.length - 1) {
-          // 顺着看完最后一张 -> 丝滑直达圣诞晚餐邀请函（保持轻柔钢琴不断）！
+          // 顺着看完最后一张 -> 丝滑直达圣诞晚餐邀请函！
           memories.forEach((m) => viewedIds.add(m.id));
           updateProgressUI();
           inviteAutoShown = true;
-          closePhotoModal(false, true);
+          closePhotoModal(false);
           setTimeout(() => openInviteModal(true), 240);
           return;
         }
@@ -4498,7 +4328,6 @@
           document.getElementById('gestureModal').classList.remove('open');
           document.getElementById('inviteModal').classList.remove('open');
           document.getElementById('studioOverlay').classList.remove('open');
-          syncBgmMode();
         }
       });
 
@@ -4536,7 +4365,6 @@
         playfulBubble.textContent = '';
         inviteChoiceArea.classList.toggle('hidden', inviteAccepted);
         acceptedPanel.classList.toggle('hidden', !inviteAccepted);
-        syncBgmMode();
         audioEngine.playChime('soft');
       }
 
@@ -4574,7 +4402,6 @@
         inviteChoiceArea.classList.add('hidden');
         acceptedPanel.classList.remove('hidden');
         updateProgressUI();
-        syncBgmMode();
         audioEngine.playChime('celebrate');
         launchCelebrationFireworks();
         showToast('❤️ 圣诞晚餐约定已生效！漫天星火为你亮起', 3200);
@@ -4582,11 +4409,9 @@
 
       document.getElementById('btnCloseInvite').addEventListener('click', () => {
         inviteModal.classList.remove('open');
-        syncBgmMode();
       });
       document.getElementById('btnAfterInviteClose').addEventListener('click', () => {
         inviteModal.classList.remove('open');
-        syncBgmMode();
       });
       document.getElementById('btnAfterInviteWish').addEventListener('click', () => {
         inviteModal.classList.remove('open');
@@ -4599,23 +4424,14 @@
       const wishModal = document.getElementById('wishModal');
       const wishInput = document.getElementById('wishInput');
 
-      function syncBgmMode() {
-        const inQuietScene = photoModal.classList.contains('open')
-          || wishModal.classList.contains('open')
-          || (inviteModal.classList.contains('open') && !inviteAccepted);
-        audioEngine.setMode(inQuietScene ? 'gentle' : 'main');
-      }
-
       function openWishModal() {
         wishInput.value = currentWish;
         wishModal.classList.add('open');
-        syncBgmMode();
         setTimeout(() => wishInput.focus(), 180);
       }
 
       document.getElementById('btnCancelWish').addEventListener('click', () => {
         wishModal.classList.remove('open');
-        syncBgmMode();
       });
 
       document.getElementById('btnConfirmWish').addEventListener('click', async () => {
@@ -4623,17 +4439,13 @@
         currentWish = text;
         await persistState();
         wishModal.classList.remove('open');
-        syncBgmMode();
         audioEngine.playChime('wish');
         launchWishComet();
         showToast('🌟 心愿已化作流星飞往树顶星，点星星可随时重看', 3000);
       });
 
       wishModal.addEventListener('click', (e) => {
-        if (e.target === wishModal) {
-          wishModal.classList.remove('open');
-          syncBgmMode();
-        }
+        if (e.target === wishModal) wishModal.classList.remove('open');
       });
 
       /* =====================================================================
