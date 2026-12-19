@@ -1987,9 +1987,11 @@
     })();
 
     /* =====================================================================
-     * 4. 离线合成 WAV 圣诞钢琴曲《Jingle Bells》+ WebAudio 轻柔交互风铃
-     *    使用浏览器内存合成 16-bit WAV + 标准 <audio loop playsinline> 播放，
-     *    彻底绕开 iPhone 侧边静音键屏蔽 WebAudio 与 iOS suspended 锁，手机端稳响！
+     * 4. 双轨真实圣诞音乐引擎（主背景欢快管弦乐 + 回忆/许愿轻柔钢琴曲自动切换）
+     *    - 主背景（main）：《We Wish You》欢快管弦圣诞曲（看圣诞树 / 烟花庆祝时播放）
+     *    - 轻柔轨（gentle）：《Gymnopédie No. 1》安静温柔独奏钢琴（点开照片/许愿/读信时自动切入）
+     *    - 使用标准 <audio loop playsinline> 绕开 iPhone 侧边静音键，首次点击同步双轨解锁；
+     *      桌面/安卓 650ms 丝滑淡入淡出，iOS 规避只读 volume 直接无缝切轨绝不叠音！
      * ===================================================================== */
     class ChristmasAudioEngine {
       constructor() {
@@ -1998,222 +2000,45 @@
         this.delayNode = null;
         this.bus = null;
         this.isPlaying = false;
-        this.bgmAudio = null;
-        this.bgmUrl = null;
+        this.mode = 'main'; // 'main' | 'gentle'
         this.onStateChange = null;
 
-        // 欢快明亮圣诞串烧：《Jingle Bells》+《We Wish You a Merry Christmas》
-        // 格式：[主旋律音高(Hz), 低音根音(Hz), 轻快跳跃和弦数组, 拍数, 是否敲响雪橇铃(0/1/2)]
-        const N = {
-          C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
-          C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
-          C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
-          C6: 1046.50, D6: 1174.66, E6: 1318.51, F6: 1396.91, G6: 1567.98
+        this.mainTargetVol = 0.84;
+        this.gentleTargetVol = 0.78;
+        this.fadeRaf = null;
+        this.primed = { main: false, gentle: false };
+        this.isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
+          || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+        this.tracks = {
+          main: this.createTrackAudio(window.__EMBEDDED_BGM_MAIN__ || './bgm_main.mp3', this.mainTargetVol),
+          gentle: this.createTrackAudio(window.__EMBEDDED_BGM_GENTLE__ || './bgm_gentle.mp3', this.gentleTargetVol)
         };
-        const Cch = [N.E4, N.G4, N.C5];
-        const Fch = [N.F4, N.A4, N.C5];
-        const Gch = [N.D4, N.G4, N.B4];
-        const Amch = [N.E4, N.A4, N.C5];
-        const Dmch = [N.F4, N.A4, N.D5];
-
-        this.sequence = [
-          // === 第一段：欢快跳跃版《Jingle Bells》（132 BPM）===
-          [N.E5, N.C4, null, 1, 2], [N.E5, 0, Cch, 1, 1], [N.E5, N.G3, Cch, 2, 2],
-          [N.E5, N.C4, null, 1, 2], [N.E5, 0, Cch, 1, 1], [N.E5, N.G3, Cch, 2, 2],
-          [N.E5, N.C4, null, 1, 2], [N.G5, 0, Cch, 1, 1], [N.C5, N.G3, Cch, 1.5, 2], [N.D5, 0, null, 0.5, 0],
-          [N.E5, N.C4, Cch, 2, 2], [0, N.G3, Cch, 2, 1],
-
-          [N.F5, N.F3, null, 1, 2], [N.F5, 0, Fch, 1, 1], [N.F5, N.C4, Fch, 1.5, 2], [N.F5, 0, null, 0.5, 0],
-          [N.F5, N.C4, null, 1, 2], [N.E5, 0, Cch, 1, 1], [N.E5, N.G3, Cch, 1, 2], [N.E5, 0, null, 0.5, 1], [N.E5, 0, null, 0.5, 0],
-          [N.E5, N.D3, Dmch, 1, 2], [N.D5, 0, Dmch, 1, 1], [N.D5, N.A3, Dmch, 1, 2], [N.E5, 0, null, 1, 1],
-          [N.D5, N.G3, Gch, 2, 2], [N.G5, N.G3, Gch, 2, 2],
-
-          [N.E5, N.C4, null, 1, 2], [N.E5, 0, Cch, 1, 1], [N.E5, N.G3, Cch, 2, 2],
-          [N.E5, N.C4, null, 1, 2], [N.E5, 0, Cch, 1, 1], [N.E5, N.G3, Cch, 2, 2],
-          [N.E5, N.C4, null, 1, 2], [N.G5, 0, Cch, 1, 1], [N.C5, N.G3, Cch, 1.5, 2], [N.D5, 0, null, 0.5, 0],
-          [N.E5, N.C4, Cch, 2, 2], [0, N.G3, Cch, 2, 1],
-
-          [N.F5, N.F3, null, 1, 2], [N.F5, 0, Fch, 1, 1], [N.F5, N.C4, Fch, 1.5, 2], [N.F5, 0, null, 0.5, 0],
-          [N.F5, N.C4, null, 1, 2], [N.E5, 0, Cch, 1, 1], [N.E5, N.G3, Cch, 1, 2], [N.E5, 0, null, 0.5, 1], [N.E5, 0, null, 0.5, 0],
-          [N.G5, N.G3, Gch, 1, 2], [N.G5, 0, Gch, 1, 1], [N.F5, N.G3, Gch, 1, 2], [N.D5, 0, Gch, 1, 1],
-          [N.C5, N.C4, Cch, 3, 2], [N.G5, 0, null, 1, 1],
-
-          // === 第二段：清脆明亮《We Wish You a Merry Christmas》===
-          [N.C6, N.C4, Cch, 1, 2], [N.C6, 0, null, 0.5, 1], [N.D6, 0, null, 0.5, 0], [N.C6, 0, Cch, 0.5, 1], [N.B5, 0, null, 0.5, 0],
-          [N.A5, N.F3, Fch, 1, 2], [N.A5, 0, Fch, 1, 1], [N.A5, 0, Fch, 1, 1],
-          [N.D6, N.D3, Dmch, 1, 2], [N.D6, 0, null, 0.5, 1], [N.E6, 0, null, 0.5, 0], [N.D6, 0, Dmch, 0.5, 1], [N.C6, 0, null, 0.5, 0],
-          [N.B5, N.G3, Gch, 1, 2], [N.G5, 0, Gch, 1, 1], [N.G5, 0, Gch, 1, 1],
-          [N.E6, N.C4, Cch, 1, 2], [N.E6, 0, null, 0.5, 1], [N.F6, 0, null, 0.5, 0], [N.E6, 0, Cch, 0.5, 1], [N.D6, 0, null, 0.5, 0],
-          [N.C6, N.A3, Amch, 1, 2], [N.A5, 0, Amch, 1, 1], [N.G5, 0, null, 0.5, 1], [N.G5, 0, null, 0.5, 0],
-          [N.A5, N.F3, Fch, 1, 2], [N.D6, N.G3, Gch, 1, 1], [N.B5, 0, Gch, 1, 1],
-          [N.C6, N.C4, Cch, 3, 2], [0, N.G3, Cch, 1, 1]
-        ];
-
-        // 启动时预先离线生成 WAV 内存音频，确保用户轻点按钮瞬间可同步调用 play()（iOS 强制要求）
-        this.prepareBgmAudio();
       }
 
-      synthesizeWavBuffer() {
-        const sampleRate = 32000;
-        const beatSec = 0.228; // ~132 BPM 轻快欢乐圣诞节奏
-        let totalBeats = 0;
-        for (let i = 0; i < this.sequence.length; i++) totalBeats += this.sequence[i][3];
-        const totalSamples = Math.ceil(totalBeats * beatSec * sampleRate);
-        const dry = new Float32Array(totalSamples);
-
-        // 1. 清亮水晶钢片琴 / 八音盒主旋律（逐点递推乘法，合成极速不卡顿）
-        const addCelesta = (startSec, freq, durSec, amp) => {
-          if (!freq) return;
-          const startIdx = Math.floor(startSec * sampleRate);
-          const len = Math.floor((durSec + 0.36) * sampleRate);
-          const wStep = (Math.PI * 2 * freq) / sampleRate;
-          const attackLen = Math.max(1, Math.floor(0.004 * sampleRate));
-          const dec1 = Math.exp(-(3.2 / Math.max(0.28, durSec)) / sampleRate);
-          const dec2 = Math.exp(-4.2 / sampleRate);
-          const dec3 = Math.exp(-7.5 / sampleRate);
-          const dec4 = Math.exp(-11.0 / sampleRate);
-          let e1 = 1.0, e2 = 0.34, e3 = 0.16, e4 = 0.10;
-          for (let k = 0; k < len; k++) {
-            const att = k < attackLen ? (k / attackLen) : 1.0;
-            const env = att * e1;
-            if (k >= attackLen && env < 0.0015) break;
-            const ph = wStep * k;
-            const s = (Math.sin(ph) * 0.62 + Math.sin(ph * 2) * e2 + Math.sin(ph * 3) * e3 + Math.sin(ph * 4) * e4) * env * amp;
-            dry[(startIdx + k) % totalSamples] += s;
-            e1 *= dec1; e2 *= dec2; e3 *= dec3; e4 *= dec4;
-          }
-        };
-
-        // 2. 轻快跳跃的钢琴伴奏（短促弹跳感，绝不拖沓浑浊）
-        const addPianoBounce = (startSec, freq, durSec, amp) => {
-          if (!freq) return;
-          const startIdx = Math.floor(startSec * sampleRate);
-          const len = Math.floor((durSec + 0.16) * sampleRate);
-          const wStep = (Math.PI * 2 * freq) / sampleRate;
-          const attackLen = Math.max(1, Math.floor(0.006 * sampleRate));
-          const dec1 = Math.exp(-(5.4 / Math.max(0.22, durSec)) / sampleRate);
-          const dec2 = Math.exp(-7.0 / sampleRate);
-          let e1 = 1.0, e2 = 0.26;
-          for (let k = 0; k < len; k++) {
-            const att = k < attackLen ? (k / attackLen) : 1.0;
-            const env = att * e1;
-            if (k >= attackLen && env < 0.002) break;
-            const ph = wStep * k;
-            const s = (Math.sin(ph) * 0.74 + Math.sin(ph * 2) * e2) * env * amp;
-            dry[(startIdx + k) % totalSamples] += s;
-            e1 *= dec1; e2 *= dec2;
-          }
-        };
-
-        // 3. 轻盈细碎圣诞雪橇铃铛声（纯金属泛音清脆闪烁，不刺耳）
-        const bellSteps = [4186, 4978, 5820, 6645, 7458, 8372].map((f) => (Math.PI * 2 * f) / sampleRate);
-        const addSleighBell = (startSec, amp) => {
-          const startIdx = Math.floor(startSec * sampleRate);
-          const len = Math.floor(0.12 * sampleRate);
-          const attackLen = Math.max(1, Math.floor(0.003 * sampleRate));
-          const dec = Math.exp(-28.0 / sampleRate);
-          let e = 1.0;
-          for (let k = 0; k < len; k++) {
-            const env = (k < attackLen ? (k / attackLen) : 1.0) * e;
-            if (k >= attackLen && env < 0.002) break;
-            let sum = 0;
-            for (let p = 0; p < bellSteps.length; p++) {
-              sum += Math.sin(bellSteps[p] * k + p * 1.1);
-            }
-            dry[(startIdx + k) % totalSamples] += (sum / bellSteps.length) * env * amp;
-            e *= dec;
-          }
-        };
-
-        let cursorSec = 0;
-        for (let i = 0; i < this.sequence.length; i++) {
-          const [melody, bass, chord, beats, bell] = this.sequence[i];
-          const dur = beats * beatSec;
-          if (melody) {
-            addCelesta(cursorSec, melody, Math.max(0.28, dur * 1.15), 0.44);
-            // 若主旋律在第五八度，叠加极轻柔的高八度水晶泛音增添梦幻欢快感
-            if (melody < 920) {
-              addCelesta(cursorSec, melody * 2, Math.max(0.22, dur * 0.85), 0.14);
-            }
-          }
-          if (bass) {
-            addPianoBounce(cursorSec, bass, 0.34, 0.24);
-          }
-          if (chord) {
-            for (let j = 0; j < chord.length; j++) {
-              addPianoBounce(cursorSec + j * 0.012, chord[j], 0.26, 0.11);
-            }
-          }
-          if (bell === 2) {
-            addSleighBell(cursorSec, 0.11);
-            if (beats >= 1.5) addSleighBell(cursorSec + beatSec, 0.065);
-          } else if (bell === 1) {
-            addSleighBell(cursorSec, 0.065);
-          }
-          cursorSec += dur;
-        }
-
-        // 清透短反射亮晶晶回声（避免厚重浑浊）
-        const wet = new Float32Array(totalSamples);
-        const d1 = Math.floor(0.14 * sampleRate);
-        const d2 = Math.floor(0.24 * sampleRate);
-        let peak = 0.001;
-        for (let i = 0; i < totalSamples; i++) {
-          const v = dry[i]
-            + dry[(i - d1 + totalSamples) % totalSamples] * 0.15
-            + dry[(i - d2 + totalSamples) % totalSamples] * 0.08;
-          wet[i] = v;
-          const av = Math.abs(v);
-          if (av > peak) peak = av;
-        }
-
-        // 归一化至 0.80，手机扬声器明亮欢快不破音
-        const norm = 0.80 / peak;
-        const dataBytes = totalSamples * 2;
-        const buffer = new ArrayBuffer(44 + dataBytes);
-        const view = new DataView(buffer);
-
-        const writeStr = (offset, str) => {
-          for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
-        };
-        writeStr(0, 'RIFF');
-        view.setUint32(4, 36 + dataBytes, true);
-        writeStr(8, 'WAVE');
-        writeStr(12, 'fmt ');
-        view.setUint32(16, 16, true);           // PCM chunk size
-        view.setUint16(20, 1, true);            // PCM format
-        view.setUint16(22, 1, true);            // Mono
-        view.setUint32(24, sampleRate, true);
-        view.setUint32(28, sampleRate * 2, true);
-        view.setUint16(32, 2, true);            // Block align
-        view.setUint16(34, 16, true);           // 16-bit
-        writeStr(36, 'data');
-        view.setUint32(40, dataBytes, true);
-
-        let offset = 44;
-        for (let i = 0; i < totalSamples; i++) {
-          const clamped = Math.max(-1, Math.min(1, wet[i] * norm));
-          view.setInt16(offset, clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff, true);
-          offset += 2;
-        }
-        return buffer;
-      }
-
-      prepareBgmAudio() {
+      createTrackAudio(src, targetVol) {
         try {
-          const wavBuffer = this.synthesizeWavBuffer();
-          const blob = new Blob([wavBuffer], { type: 'audio/wav' });
-          this.bgmUrl = URL.createObjectURL(blob);
           const audio = new Audio();
-          audio.src = this.bgmUrl;
+          audio.src = src;
           audio.loop = true;
           audio.preload = 'auto';
-          audio.volume = 0.76;
+          audio.volume = targetVol;
           audio.setAttribute('playsinline', '');
           audio.setAttribute('webkit-playsinline', '');
-          this.bgmAudio = audio;
+          return audio;
         } catch (e) {
-          this.bgmAudio = null;
+          return null;
+        }
+      }
+
+      getTargetVol(mode) {
+        return mode === 'gentle' ? this.gentleTargetVol : this.mainTargetVol;
+      }
+
+      cancelFade() {
+        if (this.fadeRaf) {
+          cancelAnimationFrame(this.fadeRaf);
+          this.fadeRaf = null;
         }
       }
 
@@ -2229,7 +2054,7 @@
 
           // 总音量 + 柔和高频滤镜 + 柔和混响延迟（交互风铃专用）
           this.masterGain = this.ctx.createGain();
-          this.masterGain.gain.value = 0.48;
+          this.masterGain.gain.value = 0.42;
 
           const filter = this.ctx.createBiquadFilter();
           filter.type = 'lowpass';
@@ -2298,28 +2123,173 @@
       start() {
         this.initContext();
         if (this.isPlaying) return;
+        this.cancelFade();
         this.isPlaying = true;
-        if (this.bgmAudio) {
+
+        const activeKey = this.mode === 'gentle' ? 'gentle' : 'main';
+        const standbyKey = activeKey === 'main' ? 'gentle' : 'main';
+        const activeAudio = this.tracks[activeKey];
+        const standbyAudio = this.tracks[standbyKey];
+
+        if (activeAudio) {
           try {
-            const p = this.bgmAudio.play();
-            if (p && typeof p.catch === 'function') {
-              p.catch(() => {
-                this.isPlaying = false;
+            activeAudio.muted = false;
+            activeAudio.volume = this.getTargetVol(activeKey);
+            const p = activeAudio.play();
+            if (p && typeof p.then === 'function') {
+              p.then(() => {
+                this.primed[activeKey] = true;
+                if (!this.isPlaying || this.mode !== activeKey) {
+                  try { activeAudio.pause(); } catch (e) {}
+                }
                 if (typeof this.onStateChange === 'function') this.onStateChange();
+              }).catch(() => {
+                if (this.mode === activeKey) {
+                  this.isPlaying = false;
+                  if (typeof this.onStateChange === 'function') this.onStateChange();
+                }
               });
             }
           } catch (e) {
             this.isPlaying = false;
           }
         }
+
+        // 在同一用户点击手势里静音预解锁备用音轨，确保 iPhone/微信后续自动切轨零拦截
+        if (standbyAudio && !this.primed[standbyKey]) {
+          try {
+            standbyAudio.muted = true;
+            standbyAudio.volume = 0;
+            const p2 = standbyAudio.play();
+            if (p2 && typeof p2.then === 'function') {
+              p2.then(() => {
+                this.primed[standbyKey] = true;
+                if (!this.isPlaying || this.mode !== standbyKey) {
+                  try {
+                    standbyAudio.pause();
+                    standbyAudio.currentTime = 0;
+                  } catch (e) {}
+                }
+                standbyAudio.muted = false;
+                standbyAudio.volume = this.getTargetVol(standbyKey);
+                if (typeof this.onStateChange === 'function') this.onStateChange();
+              }).catch(() => {
+                standbyAudio.muted = false;
+              });
+            } else {
+              standbyAudio.pause();
+              standbyAudio.muted = false;
+            }
+          } catch (e) {
+            standbyAudio.muted = false;
+          }
+        } else if (standbyAudio) {
+          try { standbyAudio.pause(); } catch (e) {}
+        }
+
+        if (typeof this.onStateChange === 'function') this.onStateChange();
+      }
+
+      setMode(nextMode) {
+        const targetKey = nextMode === 'gentle' ? 'gentle' : 'main';
+        if (this.mode === targetKey) return;
+        const prevKey = this.mode;
+        this.mode = targetKey;
+
+        if (!this.isPlaying) {
+          if (typeof this.onStateChange === 'function') this.onStateChange();
+          return;
+        }
+
+        this.cancelFade();
+        const fromAudio = this.tracks[prevKey];
+        const toAudio = this.tracks[targetKey];
+        const targetVol = this.getTargetVol(targetKey);
+
+        if (!toAudio) return;
+
+        // iOS 设备 audio.volume 只读恒为 1.0，必须直接暂停旧轨再播新轨，绝不能两首同时叠响
+        if (this.isIOS) {
+          if (fromAudio) {
+            try { fromAudio.pause(); } catch (e) {}
+          }
+          try {
+            toAudio.muted = false;
+            toAudio.volume = targetVol;
+            const p = toAudio.play();
+            if (p && typeof p.then === 'function') {
+              p.then(() => {
+                this.primed[targetKey] = true;
+                if (!this.isPlaying || this.mode !== targetKey) {
+                  try { toAudio.pause(); } catch (e) {}
+                }
+              }).catch(() => {});
+            }
+          } catch (e) {}
+          if (typeof this.onStateChange === 'function') this.onStateChange();
+          return;
+        }
+
+        // 桌面与安卓端：650ms 温柔交叉淡入淡出（Crossfade）
+        const startFromVol = fromAudio ? fromAudio.volume : 0;
+        try {
+          toAudio.muted = false;
+          toAudio.volume = 0.01;
+          const p = toAudio.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              this.primed[targetKey] = true;
+              if (!this.isPlaying || this.mode !== targetKey) {
+                try { toAudio.pause(); } catch (e) {}
+              }
+            }).catch(() => {});
+          }
+        } catch (e) {}
+
+        const startTime = performance.now();
+        const fadeMs = 650;
+        const step = (now) => {
+          if (!this.isPlaying || this.mode !== targetKey) {
+            this.fadeRaf = null;
+            return;
+          }
+          const t = Math.min(1, (now - startTime) / fadeMs);
+          const ease = t * t * (3 - 2 * t);
+          if (fromAudio) {
+            try { fromAudio.volume = Math.max(0, startFromVol * (1 - ease)); } catch (e) {}
+          }
+          try { toAudio.volume = Math.min(targetVol, Math.max(0.01, targetVol * ease)); } catch (e) {}
+          if (t < 1) {
+            this.fadeRaf = requestAnimationFrame(step);
+          } else {
+            this.fadeRaf = null;
+            if (fromAudio) {
+              try {
+                fromAudio.pause();
+                fromAudio.volume = this.getTargetVol(prevKey);
+              } catch (e) {}
+            }
+            try { toAudio.volume = targetVol; } catch (e) {}
+            if (typeof this.onStateChange === 'function') this.onStateChange();
+          }
+        };
+        this.fadeRaf = requestAnimationFrame(step);
         if (typeof this.onStateChange === 'function') this.onStateChange();
       }
 
       stop() {
+        this.cancelFade();
         this.isPlaying = false;
-        if (this.bgmAudio) {
-          try { this.bgmAudio.pause(); } catch (e) {}
-        }
+        Object.keys(this.tracks).forEach((k) => {
+          const a = this.tracks[k];
+          if (a) {
+            try {
+              a.pause();
+              a.muted = false;
+              a.volume = this.getTargetVol(k);
+            } catch (e) {}
+          }
+        });
         if (typeof this.onStateChange === 'function') this.onStateChange();
       }
 
@@ -2333,21 +2303,32 @@
         }
       }
 
+      getDebugState() {
+        return {
+          isPlaying: this.isPlaying,
+          mode: this.mode,
+          mainPaused: this.tracks.main ? this.tracks.main.paused : true,
+          gentlePaused: this.tracks.gentle ? this.tracks.gentle.paused : true,
+          mainVol: this.tracks.main ? Number(this.tracks.main.volume.toFixed(2)) : 0,
+          gentleVol: this.tracks.gentle ? Number(this.tracks.gentle.volume.toFixed(2)) : 0
+        };
+      }
+
       // 细腻交互风铃音效（仅在音乐开启时触发，柔和不打扰）
       playChime(kind = 'soft') {
         if (!this.isPlaying || !this.ctx) return;
         if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
         if (kind === 'expand') {
-          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.playTone(f, 0.85, 0.18, i * 0.055));
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.playTone(f, 0.85, 0.16, i * 0.055));
         } else if (kind === 'gather') {
-          [1046.5, 783.99, 659.25, 523.25].forEach((f, i) => this.playTone(f, 0.75, 0.16, i * 0.05));
+          [1046.5, 783.99, 659.25, 523.25].forEach((f, i) => this.playTone(f, 0.75, 0.14, i * 0.05));
         } else if (kind === 'wish') {
-          [587.33, 783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => this.playTone(f, 1.2, 0.2, i * 0.08));
+          [587.33, 783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => this.playTone(f, 1.2, 0.18, i * 0.08));
         } else if (kind === 'celebrate') {
-          [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98].forEach((f, i) => this.playTone(f, 1.4, 0.22, i * 0.07));
+          [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98].forEach((f, i) => this.playTone(f, 1.4, 0.2, i * 0.07));
         } else {
-          this.playTone(880, 0.48, 0.14, 0);
-          this.playTone(1318.5, 0.55, 0.11, 0.045);
+          this.playTone(880, 0.48, 0.12, 0);
+          this.playTone(1318.5, 0.55, 0.09, 0.045);
         }
       }
     }
@@ -2830,6 +2811,9 @@
           btnMusicIco.textContent = '🔇';
           btnMusic.classList.remove('active');
         }
+        try {
+          btnMusic.dataset.audioState = JSON.stringify(audioEngine.getDebugState());
+        } catch (e) {}
       }
 
       /* =====================================================================
@@ -4406,13 +4390,18 @@
         currentSlideIndex = slideIdx;
         renderPhotoModalContent();
         photoModal.classList.add('open');
+        syncBgmMode();
         audioEngine.playChime('soft');
       }
 
-      function closePhotoModal(triggerInviteIfReady = true) {
-        stopLiveVideoAndRestoreBgm();
+      function closePhotoModal(triggerInviteIfReady = true, keepCurrentBgm = false) {
         photoModal.classList.remove('open');
-        if (triggerInviteIfReady && viewedIds.size >= memories.length && memories.length > 0 && !inviteAutoShown) {
+        const willAutoOpenInvite = triggerInviteIfReady && viewedIds.size >= memories.length && memories.length > 0 && !inviteAutoShown;
+        if (!keepCurrentBgm && !willAutoOpenInvite) {
+          syncBgmMode();
+        }
+        stopLiveVideoAndRestoreBgm();
+        if (willAutoOpenInvite) {
           inviteAutoShown = true;
           setTimeout(() => openInviteModal(true), 460);
         }
@@ -4459,11 +4448,11 @@
           return;
         }
         if (currentModalIndex === memories.length - 1) {
-          // 顺着看完最后一张 -> 丝滑直达圣诞晚餐邀请函！
+          // 顺着看完最后一张 -> 丝滑直达圣诞晚餐邀请函（保持轻柔钢琴不断）！
           memories.forEach((m) => viewedIds.add(m.id));
           updateProgressUI();
           inviteAutoShown = true;
-          closePhotoModal(false);
+          closePhotoModal(false, true);
           setTimeout(() => openInviteModal(true), 240);
           return;
         }
@@ -4509,6 +4498,7 @@
           document.getElementById('gestureModal').classList.remove('open');
           document.getElementById('inviteModal').classList.remove('open');
           document.getElementById('studioOverlay').classList.remove('open');
+          syncBgmMode();
         }
       });
 
@@ -4546,6 +4536,7 @@
         playfulBubble.textContent = '';
         inviteChoiceArea.classList.toggle('hidden', inviteAccepted);
         acceptedPanel.classList.toggle('hidden', !inviteAccepted);
+        syncBgmMode();
         audioEngine.playChime('soft');
       }
 
@@ -4583,6 +4574,7 @@
         inviteChoiceArea.classList.add('hidden');
         acceptedPanel.classList.remove('hidden');
         updateProgressUI();
+        syncBgmMode();
         audioEngine.playChime('celebrate');
         launchCelebrationFireworks();
         showToast('❤️ 圣诞晚餐约定已生效！漫天星火为你亮起', 3200);
@@ -4590,9 +4582,11 @@
 
       document.getElementById('btnCloseInvite').addEventListener('click', () => {
         inviteModal.classList.remove('open');
+        syncBgmMode();
       });
       document.getElementById('btnAfterInviteClose').addEventListener('click', () => {
         inviteModal.classList.remove('open');
+        syncBgmMode();
       });
       document.getElementById('btnAfterInviteWish').addEventListener('click', () => {
         inviteModal.classList.remove('open');
@@ -4605,14 +4599,23 @@
       const wishModal = document.getElementById('wishModal');
       const wishInput = document.getElementById('wishInput');
 
+      function syncBgmMode() {
+        const inQuietScene = photoModal.classList.contains('open')
+          || wishModal.classList.contains('open')
+          || (inviteModal.classList.contains('open') && !inviteAccepted);
+        audioEngine.setMode(inQuietScene ? 'gentle' : 'main');
+      }
+
       function openWishModal() {
         wishInput.value = currentWish;
         wishModal.classList.add('open');
+        syncBgmMode();
         setTimeout(() => wishInput.focus(), 180);
       }
 
       document.getElementById('btnCancelWish').addEventListener('click', () => {
         wishModal.classList.remove('open');
+        syncBgmMode();
       });
 
       document.getElementById('btnConfirmWish').addEventListener('click', async () => {
@@ -4620,13 +4623,17 @@
         currentWish = text;
         await persistState();
         wishModal.classList.remove('open');
+        syncBgmMode();
         audioEngine.playChime('wish');
         launchWishComet();
         showToast('🌟 心愿已化作流星飞往树顶星，点星星可随时重看', 3000);
       });
 
       wishModal.addEventListener('click', (e) => {
-        if (e.target === wishModal) wishModal.classList.remove('open');
+        if (e.target === wishModal) {
+          wishModal.classList.remove('open');
+          syncBgmMode();
+        }
       });
 
       /* =====================================================================
@@ -5106,6 +5113,7 @@
 
       applyTextAndModeUI();
       audioEngine.onStateChange = updateMusicButtonUI;
+      window.__audioState = () => audioEngine.getDebugState();
       updateMusicButtonUI();
 
       let prevTime = performance.now();
