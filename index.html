@@ -1228,6 +1228,138 @@
     }
 
     /* =====================================================================
+     * 隐藏彩蛋弹窗（烫金专属兑换券 + 丝绒夜空悄悄话卡片）
+     * ===================================================================== */
+    .egg-card {
+      position: relative;
+      width: min(90vw, 390px);
+      border-radius: 22px;
+      padding: 26px 22px 22px;
+      text-align: center;
+      transform: translateY(18px) scale(0.92);
+      transition: transform 0.38s cubic-bezier(0.22, 1.15, 0.36, 1);
+      overflow: hidden;
+    }
+    .glass-modal.open .egg-card {
+      transform: translateY(0) scale(1);
+    }
+    .egg-card.voucher-style {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(238, 198, 112, 0.24), transparent 46%),
+        radial-gradient(circle at 88% 90%, rgba(208, 64, 92, 0.12), transparent 46%),
+        linear-gradient(170deg, #fffdf7 0%, #f8eed9 100%);
+      border: 2px solid #d5ab59;
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.58), 0 0 42px rgba(245, 207, 122, 0.28);
+      color: #3a2a18;
+    }
+    .egg-card.voucher-style::before,
+    .egg-card.voucher-style::after {
+      content: '';
+      position: absolute;
+      top: 52%;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(5, 10, 26, 0.88);
+      border: 2px solid #d5ab59;
+      transform: translateY(-50%);
+    }
+    .egg-card.voucher-style::before { left: -13px; }
+    .egg-card.voucher-style::after { right: -13px; }
+    .egg-card.note-style {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 204, 138, 0.16), transparent 58%),
+        linear-gradient(165deg, rgba(18, 30, 64, 0.96), rgba(9, 16, 38, 0.98));
+      border: 1.5px solid rgba(255, 224, 152, 0.44);
+      box-shadow: 0 26px 72px rgba(0, 0, 0, 0.62), 0 0 44px rgba(255, 196, 148, 0.22);
+      color: #fffaf0;
+    }
+    .egg-inner {
+      border-radius: 14px;
+      padding: 20px 16px 18px;
+    }
+    .egg-card.voucher-style .egg-inner {
+      border: 1.5px dashed rgba(190, 142, 54, 0.58);
+      background: rgba(255, 252, 244, 0.56);
+    }
+    .egg-card.note-style .egg-inner {
+      border: 1px solid rgba(255, 224, 152, 0.22);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .egg-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      margin-bottom: 12px;
+    }
+    .egg-card.voucher-style .egg-badge {
+      background: rgba(198, 52, 78, 0.12);
+      color: #9e273d;
+      border: 1px solid rgba(198, 52, 78, 0.26);
+    }
+    .egg-card.note-style .egg-badge {
+      background: rgba(255, 220, 148, 0.14);
+      color: var(--gold-light);
+      border: 1px solid rgba(255, 220, 148, 0.34);
+    }
+    .egg-emoji {
+      font-size: 42px;
+      line-height: 1.1;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.22));
+    }
+    .egg-title {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      letter-spacing: 0.06em;
+    }
+    .egg-card.voucher-style .egg-title { color: #7c2434; }
+    .egg-card.note-style .egg-title { color: var(--gold-light); }
+    .egg-body {
+      font-size: 15px;
+      line-height: 1.78;
+      margin-bottom: 16px;
+    }
+    .egg-card.voucher-style .egg-body { color: #4b3b29; }
+    .egg-card.note-style .egg-body { color: rgba(255, 248, 232, 0.92); }
+    .egg-footer-stamp {
+      display: inline-block;
+      font-family: var(--font-serif);
+      font-size: 12.5px;
+      padding: 4px 12px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+    }
+    .egg-card.voucher-style .egg-footer-stamp {
+      color: #8f5c1a;
+      background: rgba(213, 171, 89, 0.16);
+      border: 1px solid rgba(196, 148, 58, 0.42);
+    }
+    .egg-card.note-style .egg-footer-stamp {
+      color: rgba(255, 230, 176, 0.85);
+      background: rgba(255, 224, 152, 0.08);
+      border: 1px solid rgba(255, 224, 152, 0.22);
+    }
+    .egg-close-btn {
+      width: 100%;
+      padding: 11px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 232, 180, 0.72);
+      background: linear-gradient(135deg, #d89f3b, #f3cd75);
+      color: #291604;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(216, 159, 59, 0.34);
+    }
+    .egg-close-btn:hover { filter: brightness(1.06); }
+
+    /* =====================================================================
      * William 专属制作抽屉（上传照片 / 改文案 / 改邀请函 / 预览 & 导出纯净 HTML）
      * ===================================================================== */
     .studio-overlay {
@@ -1648,6 +1780,20 @@
     </div>
   </div>
 
+  <!-- 隐藏彩蛋弹窗（礼盒盲盒兑换券 / 悄悄话 / 幸运星光球） -->
+  <div class="glass-modal" id="eggModal">
+    <div class="egg-card note-style" id="eggCard">
+      <div class="egg-inner">
+        <div class="egg-badge" id="eggBadge">隐藏惊喜</div>
+        <div class="egg-emoji" id="eggEmoji">🎁</div>
+        <h3 class="egg-title" id="eggTitle"></h3>
+        <p class="egg-body" id="eggBody"></p>
+        <div><span class="egg-footer-stamp" id="eggFooter"></span></div>
+        <button class="egg-close-btn" id="btnCloseEgg" type="button">✨ 悄悄收好</button>
+      </div>
+    </div>
+  </div>
+
   <!-- William 专属制作抽屉（本地上传照片、编辑文案、修改邀请函、预览与导出纯净礼盒版） -->
   <div class="studio-overlay" id="studioOverlay">
     <aside class="studio-drawer">
@@ -1750,7 +1896,7 @@
       giftMode: true,
 
       // 加密回忆包配置（公开仓库中零明文照片/视频/文字，输入专属小名后本地 AES-256-GCM 瞬时解密）
-      encryptedBundleUrl: './memories.enc?v=20261219d',
+      encryptedBundleUrl: './memories.enc?v=20261219e',
       passcodePrompt: '输入你的专属小名',
 
       // 主标题与副标题（直接改这里即可）
@@ -2150,7 +2296,7 @@
       }
 
       // 细腻交互风铃音效（仅在音乐开启时触发，柔和不打扰）
-      playChime(kind = 'soft') {
+      playChime(kind = 'soft', seed = 0) {
         if (!this.isPlaying || !this.ctx) return;
         if (this.ctx.state !== 'running') this.ctx.resume().catch(() => {});
         if (kind === 'expand') {
@@ -2161,6 +2307,13 @@
           [587.33, 783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => this.playTone(f, 1.2, 0.18, i * 0.08));
         } else if (kind === 'celebrate') {
           [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98].forEach((f, i) => this.playTone(f, 1.4, 0.2, i * 0.07));
+        } else if (kind === 'gift') {
+          [659.25, 880, 1046.5, 1318.51].forEach((f, i) => this.playTone(f, 0.95, 0.16, i * 0.06));
+        } else if (kind === 'ornament') {
+          const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
+          const f = scale[Math.abs(seed) % scale.length];
+          this.playTone(f, 0.65, 0.15, 0);
+          this.playTone(f * 1.5, 0.55, 0.08, 0.04);
         } else {
           this.playTone(880, 0.48, 0.12, 0);
           this.playTone(1318.5, 0.55, 0.09, 0.045);
@@ -2992,8 +3145,10 @@
         groundGroup.add(new THREE.Points(rGeo, rMat));
       })();
 
-      // 树底环绕的 8 个丝绒质感 3D 圣诞礼盒（系香槟金丝带与蝴蝶结，展开时一起轻盈飘散）
+      // 树底环绕的 8 个丝绒质感 3D 圣诞礼盒（可点击拆盲盒：兑换券 / 悄悄话 / 隐藏烟花）
       const giftBoxes = [];
+      const giftHitMeshes = [];
+      const giftAuraTex = makeRadialGlowTexture('rgba(255, 224, 150, 0.52)', 'rgba(255, 198, 108, 0.14)');
       (function createUnderTreeGiftBoxes() {
         const boxSpecs = [
           { r: 2.85, a: 0.35, w: 0.72, h: 0.56, d: 0.72, col: 0xb5243f, rib: 0xf7d27a },
@@ -3008,10 +3163,10 @@
         boxSpecs.forEach((s, i) => {
           const g = new THREE.Group();
           const boxMat = new THREE.MeshStandardMaterial({
-            color: s.col, emissive: s.col, emissiveIntensity: 0.16, metalness: 0.25, roughness: 0.38
+            color: s.col, emissive: s.col, emissiveIntensity: 0.18, metalness: 0.25, roughness: 0.36
           });
           const ribMat = new THREE.MeshStandardMaterial({
-            color: s.rib, emissive: s.rib, emissiveIntensity: 0.35, metalness: 0.65, roughness: 0.2
+            color: s.rib, emissive: s.rib, emissiveIntensity: 0.38, metalness: 0.65, roughness: 0.2
           });
           g.add(new THREE.Mesh(new THREE.BoxGeometry(s.w, s.h, s.d), boxMat));
           // 十字丝带
@@ -3026,12 +3181,29 @@
           bow2.rotation.set(0.3, -0.4, -0.45);
           g.add(bow1, bow2);
 
+          // 极柔和的呼吸暖金底光（无文字提示，自然吸引好奇心去点）
+          const aura = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: giftAuraTex, transparent: true, opacity: 0.28, depthWrite: false, blending: THREE.AdditiveBlending
+          }));
+          aura.scale.set(s.w * 2.5, s.h * 2.5, 1);
+          aura.position.y = s.h * 0.1;
+          g.add(aura);
+
+          // 略宽松的隐形点击热区，手机端单指轻松点中
+          const hitMesh = new THREE.Mesh(
+            new THREE.BoxGeometry(s.w + 0.34, s.h + 0.38, s.d + 0.34),
+            new THREE.MeshBasicMaterial({ visible: false })
+          );
+          hitMesh.userData = { type: 'giftBox', index: i };
+          g.add(hitMesh);
+          giftHitMeshes.push(hitMesh);
+
           const treePos = new THREE.Vector3(Math.cos(s.a) * s.r, TREE_BASE_Y - 0.18 + s.h * 0.5, Math.sin(s.a) * s.r);
           const nebulaPos = new THREE.Vector3(Math.cos(s.a) * 9.8, -3.4 + (i % 3) * 1.1, Math.sin(s.a) * 9.8);
           g.position.copy(treePos);
           g.rotation.y = s.a + 0.4;
           treeRoot.add(g);
-          giftBoxes.push({ group: g, treePos, nebulaPos, baseRotY: s.a + 0.4, phase: i * 0.8 });
+          giftBoxes.push({ group: g, aura, treePos, nebulaPos, baseRotY: s.a + 0.4, phase: i * 0.8, popAnim: 0, opened: false });
         });
       })();
 
@@ -3353,13 +3525,18 @@
       })();
 
       // -------------------------------------------------------------------
-      // 9.4 奢华金属圣诞彩球 + 钻石切割水晶吊坠（Baubles & Faceted Crystals）
+      // 9.4 奢华金属圣诞彩球 + 钻石切割水晶吊坠（含 1 颗隐藏呼吸「幸运星光球」）
       // -------------------------------------------------------------------
       const ornaments = [];
+      const ornamentHitMeshes = [];
       (function createOrnaments() {
         const count = isMobile ? 32 : 52;
+        const luckyIdx = Math.floor(count * 0.44);
         const sphereGeo = new THREE.SphereGeometry(0.165, 18, 18);
         const crystalGeo = new THREE.OctahedronGeometry(0.18, 0);
+        const hitGeo = new THREE.SphereGeometry(0.34, 8, 8);
+        const luckyHitGeo = new THREE.SphereGeometry(0.56, 10, 10);
+        const hiddenMat = new THREE.MeshBasicMaterial({ visible: false });
         const palette = [0xd92b4c, 0xf7c95c, 0x1ea868, 0x45b4ff, 0xfff1d6, 0xe87fa0];
         const mats = palette.map((hex) => new THREE.MeshStandardMaterial({
           color: hex,
@@ -3368,25 +3545,58 @@
           metalness: 0.55,
           roughness: 0.16
         }));
+        const luckyMat = new THREE.MeshStandardMaterial({
+          color: 0xffe4f0,
+          emissive: 0xff8ebb,
+          emissiveIntensity: 0.95,
+          metalness: 0.45,
+          roughness: 0.1
+        });
+        const luckyFlareTex = makeStarFlareTexture(128);
 
         for (let i = 0; i < count; i++) {
+          const isLucky = i === luckyIdx;
           const t = 0.06 + (i / count) * 0.84;
           const angle = i * 2.39996;
-          const r = Math.pow(1.0 - t, 0.83) * TREE_BASE_RADIUS * 0.96;
+          const r = Math.pow(1.0 - t, 0.83) * TREE_BASE_RADIUS * (isLucky ? 1.12 : 0.96);
           const treePos = new THREE.Vector3(Math.cos(angle) * r, TREE_BASE_Y + t * TREE_HEIGHT, Math.sin(angle) * r);
 
           const nr = 6.2 + Math.random() * 6.2;
           const na = angle + (Math.random() - 0.5) * 1.2;
           const nebulaPos = new THREE.Vector3(Math.cos(na) * nr, (Math.random() - 0.5) * 7.8 + 0.4, Math.sin(na) * nr);
 
-          const isCrystal = i % 3 === 0;
-          const mesh = new THREE.Mesh(isCrystal ? crystalGeo : sphereGeo, mats[i % mats.length]);
-          const scale = (isCrystal ? 0.82 : 0.76) + (i % 4) * 0.15;
+          const isCrystal = isLucky || (i % 3 === 0);
+          const mesh = new THREE.Mesh(isCrystal ? crystalGeo : sphereGeo, isLucky ? luckyMat : mats[i % mats.length]);
+          const scale = isLucky ? 1.36 : ((isCrystal ? 0.82 : 0.76) + (i % 4) * 0.15);
           mesh.scale.setScalar(scale);
           mesh.position.copy(treePos);
+
+          let haloSprite = null;
+          if (isLucky) {
+            haloSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+              map: luckyFlareTex,
+              color: 0xffd2e6,
+              transparent: true,
+              opacity: 0.68,
+              depthWrite: false,
+              blending: THREE.AdditiveBlending
+            }));
+            haloSprite.scale.set(1.25, 1.25, 1);
+            mesh.add(haloSprite);
+          }
+
+          const hitMesh = new THREE.Mesh(isLucky ? luckyHitGeo : hitGeo, hiddenMat);
+          hitMesh.userData = { type: 'ornament', index: i, isLucky };
+          mesh.add(hitMesh);
+          ornamentHitMeshes.push(hitMesh);
+
           treeRoot.add(mesh);
 
-          ornaments.push({ mesh, treePos, nebulaPos, baseScale: scale, phase: Math.random() * Math.PI * 2, isCrystal });
+          ornaments.push({
+            mesh, haloSprite, treePos, nebulaPos, baseScale: scale,
+            phase: Math.random() * Math.PI * 2, isCrystal, isLucky, bounce: 0,
+            colorHex: isLucky ? 0xff9ec4 : palette[i % palette.length]
+          });
         }
       })();
 
@@ -3863,22 +4073,32 @@
         });
       }
 
-      // 许愿流星飞行动画
+      // 金色流星雨（幸运星光球 & 许愿好运彩蛋触发）
+      function launchMeteorShower(count = 7) {
+        for (let i = 0; i < count; i++) {
+          setTimeout(() => spawnAmbientMeteor(), i * 210);
+        }
+      }
+
+      // 许愿流星飞行动画（支持 default / love 粉金 / luck 金耀 三种主题）
       let activeWishComet = null;
-      function launchWishComet() {
+      function launchWishComet(theme = 'default') {
         const startPos = new THREE.Vector3(0, -3.6, 5.2);
-        const ctrlPos = new THREE.Vector3(2.8, 1.8, 4.0);
+        const ctrlPos = new THREE.Vector3(theme === 'love' ? -2.9 : 2.8, 1.9, 4.0);
         const targetWorld = new THREE.Vector3();
         starGroup.getWorldPosition(targetWorld);
 
+        const headColor = theme === 'love' ? 0xffb3d1 : (theme === 'luck' ? 0xffe87a : 0xfff0b3);
+        const trailColor = theme === 'love' ? 0xff85b3 : (theme === 'luck' ? 0xffcb45 : 0xffd573);
+
         const head = new THREE.Sprite(new THREE.SpriteMaterial({
           map: makeStarFlareTexture(128),
-          color: 0xfff0b3,
+          color: headColor,
           transparent: true,
           blending: THREE.AdditiveBlending,
           depthWrite: false
         }));
-        head.scale.set(1.6, 1.6, 1);
+        head.scale.set(theme === 'default' ? 1.6 : 2.05, theme === 'default' ? 1.6 : 2.05, 1);
         head.position.copy(startPos);
         scene.add(head);
 
@@ -3892,11 +4112,11 @@
         const trailGeo = new THREE.BufferGeometry();
         trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3));
         const trailMat = new THREE.PointsMaterial({
-          size: 0.36,
+          size: theme === 'default' ? 0.36 : 0.44,
           map: burstGlowTex,
-          color: 0xffd573,
+          color: trailColor,
           transparent: true,
-          opacity: 0.9,
+          opacity: 0.92,
           depthWrite: false,
           blending: THREE.AdditiveBlending
         });
@@ -3905,8 +4125,8 @@
 
         activeWishComet = {
           head, trail, trailGeo, trailPos,
-          startPos, ctrlPos,
-          t: 0, duration: 1.28,
+          startPos, ctrlPos, theme,
+          t: 0, duration: 1.24,
           history: []
         };
       }
@@ -3956,10 +4176,11 @@
           || document.getElementById('inviteModal').classList.contains('open')
           || document.getElementById('wishModal').classList.contains('open')
           || document.getElementById('gestureModal').classList.contains('open')
+          || document.getElementById('eggModal').classList.contains('open')
           || document.getElementById('studioOverlay').classList.contains('open');
       }
 
-      // 指针交互（鼠标拖拽 + 手机单指拖拽 + 双指捏合缩放 + 双击展开 + 点击卡片/顶星）
+      // 指针交互（鼠标拖拽 + 手机单指拖拽 + 双指捏合缩放 + 双击展开 + 点击卡片/顶星/礼盒/彩球）
       const activePointers = new Map();
       let isDragging = false;
       let downX = 0, downY = 0, lastX = 0, lastY = 0;
@@ -3976,10 +4197,17 @@
           -((clientY - rect.top) / rect.height) * 2 + 1
         );
         raycaster.setFromCamera(ndc, camera);
-        const targets = [starHitMesh];
+        const targets = [starHitMesh, ...giftHitMeshes, ...ornamentHitMeshes];
         photoCards.forEach((c) => { targets.push(c.frontMesh, c.backMesh); });
         const hits = raycaster.intersectObjects(targets, false);
-        return hits.length > 0 ? hits[0].object : null;
+        if (hits.length === 0) return null;
+        // 若拍立得或树顶星与背后彩球距离相近，优先命中前景拍立得/树顶星避免误触
+        const first = hits[0];
+        if (first.object.userData.type === 'ornament' && !first.object.userData.isLucky) {
+          const priority = hits.find((h) => (h.object.userData.type === 'photoCard' || h.object.userData.type === 'topStar') && (h.distance - first.distance) < 0.55);
+          if (priority) return priority.object;
+        }
+        return first.object;
       }
 
       container.addEventListener('pointerdown', (e) => {
@@ -4056,6 +4284,14 @@
             }
             if (hit && hit.userData.type === 'topStar') {
               openWishModal();
+              return;
+            }
+            if (hit && hit.userData.type === 'giftBox') {
+              triggerGiftBox(hit.userData.index);
+              return;
+            }
+            if (hit && hit.userData.type === 'ornament') {
+              triggerOrnament(hit.userData.index);
               return;
             }
             // 双击空白处切换「展开 / 聚拢」
@@ -4327,6 +4563,7 @@
           document.getElementById('wishModal').classList.remove('open');
           document.getElementById('gestureModal').classList.remove('open');
           document.getElementById('inviteModal').classList.remove('open');
+          document.getElementById('eggModal').classList.remove('open');
           document.getElementById('studioOverlay').classList.remove('open');
         }
       });
@@ -4407,11 +4644,22 @@
         showToast('❤️ 圣诞晚餐约定已生效！漫天星火为你亮起', 3200);
       });
 
+      let postInviteEggHintShown = false;
+      function maybeWhisperEasterEggHint() {
+        if (!inviteAccepted || postInviteEggHintShown) return;
+        postInviteEggHintShown = true;
+        const hint = (easterEggs && easterEggs.postInviteHint)
+          || 'Ps. 树底的礼物盒和树上的发光彩球，好像也能点一点哦 ✨';
+        setTimeout(() => showToast(hint, 4800), 900);
+      }
+
       document.getElementById('btnCloseInvite').addEventListener('click', () => {
         inviteModal.classList.remove('open');
+        maybeWhisperEasterEggHint();
       });
       document.getElementById('btnAfterInviteClose').addEventListener('click', () => {
         inviteModal.classList.remove('open');
+        maybeWhisperEasterEggHint();
       });
       document.getElementById('btnAfterInviteWish').addEventListener('click', () => {
         inviteModal.classList.remove('open');
@@ -4419,8 +4667,104 @@
       });
 
       /* =====================================================================
-       * 13. 许愿卡片 & 放飞流星到树顶星
+       * 13. 许愿卡片（含分主题隐藏关键词魔法） & 三大隐藏彩蛋控制器
        * ===================================================================== */
+      const DEFAULT_EASTER_EGGS = {
+        gifts: [
+          { kind: 'voucher', badge: '专属兑换券 · 01', emoji: '🧋', title: '随时奶茶券', body: '想喝什么随时点，马上送到你手里。', footer: '圣诞专属 · 随时有效' },
+          { kind: 'note', badge: '悄悄话 · 01', emoji: '🤍', title: '藏在树底的小纸条', body: '有你在身边的每一天，都觉得特别安心。', footer: '悄悄藏给你的 ✨' },
+          { kind: 'voucher', badge: '专属兑换券 · 02', emoji: '🫂', title: '无条件哄开心券', body: '亮出这张券，立刻先抱抱再哄开心。', footer: '圣诞专属 · 永久有效' },
+          { kind: 'note', badge: '悄悄话 · 02', emoji: '✨', title: '藏在树底的小纸条', body: '你笑起来的时候真的在发光。', footer: '悄悄藏给你的 ✨' },
+          { kind: 'voucher', badge: '专属兑换券 · 03', emoji: '📸', title: '专属摄影师券', body: '随叫随到陪你拍照，拍到你满意为止。', footer: '圣诞专属 · 随时有效' },
+          { kind: 'fireworks', badge: '隐藏惊喜礼盒', emoji: '🎆', title: '拆到隐藏烟花款啦！', body: '漫天星火送给你，愿每个圣诞都陪在你身边。', footer: '圣诞快乐 ❤️' },
+          { kind: 'voucher', badge: '专属兑换券 · 04', emoji: '🌙', title: '散步随时出发券', body: '想出去吹吹风聊聊天，喊一声马上出发。', footer: '圣诞专属 · 随时有效' },
+          { kind: 'note', badge: '悄悄话 · 03', emoji: '🌟', title: '藏在树底的小纸条', body: '每次和你分开，其实都超舍不得。', footer: '悄悄藏给你的 ✨' }
+        ],
+        luckyOrnament: {
+          badge: '隐藏彩蛋 · 幸运星光球',
+          emoji: '🌟',
+          title: '被你找到这颗幸运星光球啦！',
+          body: '整棵树这么多颗彩球里，只有这一颗藏着悄悄话——谢谢你这一年一直陪在我身边。',
+          footer: '流星雨已经为你亮起 ✨'
+        },
+        wishRules: {
+          loveKeywords: ['爱你', '喜欢', '永远', '一直', '在一起', '结婚', '圣诞'],
+          loveReply: '💗 收到啦！这个愿望，我一定陪你一起实现 ❤️',
+          luckKeywords: ['暴富', '发财', '好运', '考试', '跳舞', '开心', '平安', '健康'],
+          luckReply: '✨ 愿望加急直达树顶！祝你天天开心、好运爆棚！'
+        },
+        postInviteHint: 'Ps. 树底的礼物盒和树上的发光彩球，好像也能点一点哦 ✨'
+      };
+      let easterEggs = DEFAULT_EASTER_EGGS;
+
+      const eggModal = document.getElementById('eggModal');
+      const eggCard = document.getElementById('eggCard');
+      const eggBadge = document.getElementById('eggBadge');
+      const eggEmoji = document.getElementById('eggEmoji');
+      const eggTitle = document.getElementById('eggTitle');
+      const eggBody = document.getElementById('eggBody');
+      const eggFooter = document.getElementById('eggFooter');
+
+      function openEggModal(egg) {
+        if (!egg) return;
+        const isVoucher = egg.kind === 'voucher';
+        eggCard.className = 'egg-card ' + (isVoucher ? 'voucher-style' : 'note-style');
+        eggBadge.textContent = egg.badge || '隐藏惊喜';
+        eggEmoji.textContent = egg.emoji || '🎁';
+        eggTitle.textContent = egg.title || '';
+        eggBody.textContent = egg.body || '';
+        eggFooter.textContent = egg.footer || '';
+        eggModal.classList.add('open');
+      }
+
+      document.getElementById('btnCloseEgg').addEventListener('click', () => {
+        eggModal.classList.remove('open');
+      });
+      eggModal.addEventListener('click', (e) => {
+        if (e.target === eggModal) eggModal.classList.remove('open');
+      });
+
+      function triggerGiftBox(idx) {
+        const box = giftBoxes[idx];
+        if (!box) return;
+        box.popAnim = 1.0;
+        box.opened = true;
+        const worldPos = new THREE.Vector3();
+        box.group.getWorldPosition(worldPos);
+        const list = (easterEggs && Array.isArray(easterEggs.gifts) && easterEggs.gifts.length > 0)
+          ? easterEggs.gifts
+          : DEFAULT_EASTER_EGGS.gifts;
+        const egg = list[idx % list.length];
+        if (egg.kind === 'fireworks') {
+          spawnStarburst(worldPos, 110, [0xffd87a, 0xff6b8b, 0xfff5d6, 0x8be2ff], 5.2);
+          launchCelebrationFireworks();
+          launchMeteorShower(5);
+          audioEngine.playChime('celebrate');
+        } else {
+          spawnStarburst(worldPos, 65, [0xffe79e, 0xffc65c, 0xfff8e6, 0xff9eb5], 3.4);
+          audioEngine.playChime('gift');
+        }
+        setTimeout(() => openEggModal(egg), 240);
+      }
+
+      function triggerOrnament(idx) {
+        const o = ornaments[idx];
+        if (!o) return;
+        o.bounce = 1.0;
+        const worldPos = new THREE.Vector3();
+        o.mesh.getWorldPosition(worldPos);
+        if (o.isLucky) {
+          spawnStarburst(worldPos, 110, [0xffb3d9, 0xffe49e, 0xffffff, 0xff75a0], 4.8);
+          launchMeteorShower(7);
+          audioEngine.playChime('celebrate');
+          const luckyData = (easterEggs && easterEggs.luckyOrnament) || DEFAULT_EASTER_EGGS.luckyOrnament;
+          setTimeout(() => openEggModal(luckyData), 320);
+        } else {
+          spawnStarburst(worldPos, 32, [o.colorHex, 0xfff5d6, 0xffd67a], 2.4);
+          audioEngine.playChime('ornament', idx);
+        }
+      }
+
       const wishModal = document.getElementById('wishModal');
       const wishInput = document.getElementById('wishInput');
 
@@ -4439,9 +4783,26 @@
         currentWish = text;
         await persistState();
         wishModal.classList.remove('open');
-        audioEngine.playChime('wish');
-        launchWishComet();
-        showToast('🌟 心愿已化作流星飞往树顶星，点星星可随时重看', 3000);
+
+        const rules = (easterEggs && easterEggs.wishRules) || DEFAULT_EASTER_EGGS.wishRules;
+        const loveHits = (rules.loveKeywords || []).some((kw) => kw && text.includes(kw));
+        const luckHits = !loveHits && (rules.luckKeywords || []).some((kw) => kw && text.includes(kw));
+
+        if (loveHits) {
+          audioEngine.playChime('celebrate');
+          launchWishComet('love');
+          setTimeout(() => launchCelebrationFireworks(), 880);
+          showToast(rules.loveReply || DEFAULT_EASTER_EGGS.wishRules.loveReply, 4400);
+        } else if (luckHits) {
+          audioEngine.playChime('wish');
+          launchWishComet('luck');
+          launchMeteorShower(6);
+          showToast(rules.luckReply || DEFAULT_EASTER_EGGS.wishRules.luckReply, 4400);
+        } else {
+          audioEngine.playChime('wish');
+          launchWishComet('default');
+          showToast('🌟 心愿已化作流星飞往树顶星，点星星可随时重看', 3000);
+        }
       });
 
       wishModal.addEventListener('click', (e) => {
@@ -4774,6 +5135,7 @@
         if (payload.title) appConfig.title = payload.title;
         if (payload.subtitle) appConfig.subtitle = payload.subtitle;
         if (payload.invitation) appConfig.invitation = { ...appConfig.invitation, ...payload.invitation };
+        if (payload.easterEggs) easterEggs = payload.easterEggs;
         if (payload.defaultWish && currentWish === DEFAULT_CONFIG.defaultWish) {
           currentWish = payload.defaultWish;
         }
@@ -4990,24 +5352,38 @@
         );
         camera.lookAt(0, orbit.lookAtY, 0);
 
-        // 4. 更新装饰球、水晶吊坠与树底礼盒位置
+        // 4. 更新装饰球、水晶吊坠（含点击弹跳与幸运球星芒呼吸）与树底礼盒位置
         const introScale = treeShaderUniforms.uIntro.value;
         for (let i = 0; i < ornaments.length; i++) {
           const o = ornaments[i];
           o.mesh.position.lerpVectors(o.treePos, o.nebulaPos, currentExpandVal);
           o.mesh.position.y += Math.sin(t * 1.4 + o.phase) * 0.05;
-          o.mesh.scale.setScalar(o.baseScale * introScale);
+          if (o.bounce > 0) o.bounce = Math.max(0, o.bounce - dt * 2.4);
+          const bounceBoost = 1.0 + Math.sin(o.bounce * Math.PI) * 0.55;
+          const luckyBreath = o.isLucky ? (1.0 + Math.sin(t * 3.0) * 0.1) : 1.0;
+          o.mesh.scale.setScalar(o.baseScale * introScale * bounceBoost * luckyBreath);
           if (o.isCrystal) {
-            o.mesh.rotation.y = t * 1.2 + o.phase;
+            o.mesh.rotation.y = t * (o.isLucky ? 1.8 : 1.2) + o.phase;
             o.mesh.rotation.x = Math.sin(t * 0.8 + o.phase) * 0.35;
+          }
+          if (o.haloSprite) {
+            o.haloSprite.material.opacity = 0.44 + 0.34 * Math.sin(t * 3.1);
+            const hs = 1.15 + 0.28 * Math.sin(t * 2.6);
+            o.haloSprite.scale.set(hs, hs, 1);
           }
         }
         for (let i = 0; i < giftBoxes.length; i++) {
           const b = giftBoxes[i];
           b.group.position.lerpVectors(b.treePos, b.nebulaPos, currentExpandVal);
-          b.group.position.y += Math.sin(t * 1.1 + b.phase) * 0.04 * currentExpandVal;
-          b.group.rotation.y = b.baseRotY + currentExpandVal * t * 0.4;
-          b.group.scale.setScalar(introScale);
+          if (b.popAnim > 0) b.popAnim = Math.max(0, b.popAnim - dt * 1.85);
+          const hopY = Math.sin(b.popAnim * Math.PI) * 0.45;
+          const popScale = 1.0 + Math.sin(b.popAnim * Math.PI) * 0.16;
+          b.group.position.y += Math.sin(t * 1.1 + b.phase) * 0.04 * currentExpandVal + hopY;
+          b.group.rotation.y = b.baseRotY + currentExpandVal * t * 0.4 + b.popAnim * Math.PI * 2;
+          b.group.scale.setScalar(introScale * popScale);
+          if (b.aura) {
+            b.aura.material.opacity = (b.opened ? 0.18 : 0.26) + 0.14 * Math.sin(t * 2.2 + b.phase);
+          }
         }
         if (magicFloorRing) {
           magicFloorRing.rotation.z = t * 0.06;
@@ -5141,7 +5517,10 @@
           c.trailGeo.attributes.position.needsUpdate = true;
 
           if (c.t >= 1) {
-            spawnStarburst(targetWorld, 110, [0xfff5cc, 0xffd263, 0xffa834, 0xffffff], 4.8);
+            const burstPalette = c.theme === 'love'
+              ? [0xff85b3, 0xffd87a, 0xfff0f5, 0xff5e8e]
+              : (c.theme === 'luck' ? [0xffe985, 0xffc83d, 0xffffff, 0x8be2ff] : [0xfff5cc, 0xffd263, 0xffa834, 0xffffff]);
+            spawnStarburst(targetWorld, c.theme === 'default' ? 110 : 165, burstPalette, c.theme === 'default' ? 4.8 : 5.8);
             scene.remove(c.head);
             scene.remove(c.trail);
             c.trailGeo.dispose();
