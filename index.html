@@ -406,7 +406,111 @@
       font-size: 14px;
       line-height: 1.75;
       color: var(--text-sub);
-      margin-bottom: 26px;
+      margin-bottom: 18px;
+    }
+
+    .passcode-wrap {
+      margin-bottom: 14px;
+    }
+    .passcode-input {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 224, 152, 0.42);
+      background: rgba(6, 12, 30, 0.72);
+      color: #fffef8;
+      font-size: 16px;
+      text-align: center;
+      letter-spacing: 0.14em;
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .passcode-input::placeholder {
+      color: rgba(242, 230, 200, 0.52);
+      letter-spacing: 0.08em;
+      font-size: 14px;
+    }
+    .passcode-input:focus {
+      border-color: rgba(255, 232, 174, 0.88);
+      box-shadow: 0 0 22px rgba(245, 207, 122, 0.28);
+    }
+    .passcode-input.shake {
+      animation: gentleShake 0.42s ease;
+      border-color: rgba(255, 118, 140, 0.85);
+    }
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .cover-error {
+      min-height: 20px;
+      margin: 8px 0 4px;
+      font-size: 12.5px;
+      color: #ffbe9e;
+      letter-spacing: 0.04em;
+    }
+
+    /* 拍立得内部多图轮播控件（小圆点 + 两侧轻箭头） */
+    .slide-arrow-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 4;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 232, 180, 0.42);
+      background: rgba(10, 16, 36, 0.54);
+      color: #fff6dc;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .slide-arrow-btn:hover {
+      background: rgba(24, 38, 76, 0.82);
+    }
+    .slide-arrow-prev { left: 8px; }
+    .slide-arrow-next { right: 8px; }
+
+    .slide-dots-bar {
+      position: absolute;
+      bottom: 9px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(8, 14, 32, 0.56);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+    .slide-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 240, 200, 0.42);
+      padding: 0;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+    .slide-dot.active {
+      width: 18px;
+      border-radius: 999px;
+      background: #ffd978;
+      box-shadow: 0 0 8px rgba(255, 217, 120, 0.75);
     }
 
     .cover-start-btn {
@@ -1424,15 +1528,19 @@
     </nav>
   </div>
 
-  <!-- 开场礼盒封面（第一步清晰入口 + 一键启动声音与 2 秒聚树动画） -->
+  <!-- 开场礼盒封面（第一步清晰入口 + 专属暗号真解密 + 一键启动声音与 2 秒聚树动画） -->
   <div class="cover-overlay" id="coverOverlay">
     <div class="cover-card">
       <div class="cover-icon">🎄</div>
       <div class="cover-badge" id="coverBadge">MERRY CHRISTMAS · 2026</div>
       <h2 class="cover-title" id="coverTitle">给你的圣诞小礼物</h2>
-      <p class="cover-desc" id="coverDesc">戴上耳机或打开声音，一起重温我们这一年的记忆碎片吧</p>
+      <p class="cover-desc" id="coverDesc">打开声音，输入专属暗号，一起重温我们这一年的记忆碎片吧</p>
+      <div class="passcode-wrap hidden" id="passcodeWrap">
+        <input class="passcode-input" id="passcodeInput" type="text" autocomplete="off" placeholder="输入你的专属小名" />
+        <div class="cover-error" id="coverErrorMsg"></div>
+      </div>
       <button class="cover-start-btn" id="btnCoverStart" type="button">✨ 开启圣诞树</button>
-      <div class="cover-foot-note">轻点按钮自动开启圣诞音乐与光影动画</div>
+      <div class="cover-foot-note" id="coverFootNote">轻点按钮自动开启圣诞音乐与光影动画</div>
     </div>
   </div>
 
@@ -1446,6 +1554,9 @@
           <video id="modalPhotoVideo" class="hidden" loop muted playsinline preload="auto"></video>
           <span class="live-badge hidden" id="modalLiveBadge"><span class="live-dot"></span>LIVE 实况</span>
           <button class="live-sound-btn hidden" id="btnLiveSound" type="button">🔇 开原声</button>
+          <button class="slide-arrow-btn slide-arrow-prev hidden" id="btnSlidePrev" type="button" aria-label="上一图">‹</button>
+          <button class="slide-arrow-btn slide-arrow-next hidden" id="btnSlideNext" type="button" aria-label="下一图">›</button>
+          <div class="slide-dots-bar hidden" id="modalSlideDots"></div>
         </div>
         <div class="polaroid-meta">
           <div class="polaroid-meta-top">
@@ -1636,16 +1747,20 @@
     const DEFAULT_CONFIG = {
       // false = 制作/预览模式（带「上传照片」制作台和「手势」预留开关）
       // true  = 送给女朋友的纯净礼盒版（隐藏制作按钮，连点 5 下标题可唤回）
-      giftMode: false,
+      giftMode: true,
+
+      // 加密回忆包配置（公开仓库中零明文照片/视频/文字，输入专属小名后本地 AES-256-GCM 瞬时解密）
+      encryptedBundleUrl: './memories.enc',
+      passcodePrompt: '输入你的专属小名',
 
       // 主标题与副标题（直接改这里即可）
       title: 'MAGIC CHRISTMAS',
-      subtitle: '把今年的回忆，挂上圣诞树',
+      subtitle: '把我们的这一年，挂上圣诞树',
 
       // 开场礼盒封面（第一步清晰指引 + 同步开启音乐）
       coverBadge: 'MERRY CHRISTMAS · 2026',
       coverTitle: '给你的圣诞小礼物',
-      coverDesc: '打开声音，轻点按钮，一起重温我们这一年的记忆碎片吧',
+      coverDesc: '打开声音，输入专属小名，一起重温我们这一年的记忆碎片吧',
       coverButton: '✨ 开启圣诞树',
 
       // 默认心愿文案
@@ -2377,12 +2492,16 @@
       }
       g.restore();
 
-      // 若为实况视频卡片，在树上拍立得左上角印一个精致的「◎ LIVE」烫金小徽标
-      if (mem.video) {
+      // 若为实况视频或多图回忆卡片，在树上拍立得左上角印一个精致的烫金小徽标
+      const itemCount = Array.isArray(mem.items) ? mem.items.length : 1;
+      const isLiveCard = !!(mem.video || mem.hasLive || (Array.isArray(mem.items) && mem.items.some((x) => x.video)));
+      if (isLiveCard || itemCount > 1) {
         g.save();
-        const bx = pad + 14, by = pad + 14, bw = 112, bh = 36, br = 18;
-        g.fillStyle = 'rgba(10, 16, 36, 0.72)';
-        g.strokeStyle = 'rgba(255, 224, 148, 0.85)';
+        const label = isLiveCard ? (itemCount > 1 ? `LIVE · ${itemCount}` : 'LIVE') : `${itemCount} 张`;
+        const bx = pad + 14, by = pad + 14, bh = 36, br = 18;
+        const bw = isLiveCard ? (itemCount > 1 ? 148 : 112) : 96;
+        g.fillStyle = 'rgba(10, 16, 36, 0.74)';
+        g.strokeStyle = 'rgba(255, 224, 148, 0.88)';
         g.lineWidth = 2;
         g.beginPath();
         g.moveTo(bx + br, by);
@@ -2404,10 +2523,10 @@
         g.fill();
 
         g.fillStyle = '#fff5d6';
-        g.font = '700 20px Georgia, sans-serif';
+        g.font = '700 20px Georgia, "PingFang SC", sans-serif';
         g.textAlign = 'left';
         g.textBaseline = 'middle';
-        g.fillText('LIVE', bx + 34, by + bh / 2 + 1);
+        g.fillText(label, bx + 34, by + bh / 2 + 1);
         g.restore();
       }
 
@@ -3585,8 +3704,8 @@
         frontTex.encoding = THREE.sRGBEncoding;
         frontTex.anisotropy = 4;
 
-        // 根据照片总数自适应卡片尺寸，保证 12～30 张都饱满不拥挤
-        const sizeFactor = total <= 12 ? 1.0 : (total <= 20 ? 0.88 : 0.78);
+        // 根据照片总数自适应卡片尺寸，保证 12～40 张都饱满不拥挤
+        const sizeFactor = total <= 12 ? 1.0 : (total <= 20 ? 0.88 : (total <= 30 ? 0.78 : 0.68));
         const cardW = 1.02 * sizeFactor;
         const cardH = 1.28 * sizeFactor;
         const planeGeo = new THREE.PlaneGeometry(cardW, cardH);
@@ -3620,10 +3739,10 @@
 
         // 树形坐标（沿圣诞树黄金角螺旋错落挂放，高低均匀不重叠）
         const frac = total === 1 ? 0.45 : (index / (total - 1));
-        const hRatio = 0.12 + frac * 0.72;
+        const hRatio = total > 24 ? (0.08 + frac * 0.79) : (0.12 + frac * 0.72);
         const yTree = TREE_BASE_Y + hRatio * TREE_HEIGHT;
         const angleTree = index * 2.39996 + 0.45;
-        const rTree = Math.pow(1.0 - hRatio, 0.84) * TREE_BASE_RADIUS + 0.58;
+        const rTree = Math.pow(1.0 - hRatio, 0.84) * TREE_BASE_RADIUS + 0.56;
         const treePos = new THREE.Vector3(Math.cos(angleTree) * rTree, yTree, Math.sin(angleTree) * rTree);
 
         // 树形朝向（径向朝外略微上仰）
@@ -3633,20 +3752,30 @@
         lookOutDummy.lookAt(treePos.x * 2, treePos.y + 0.18, treePos.z * 2);
         treeQuat.copy(lookOutDummy.quaternion);
 
-        // 展开后的 3D 舒展星轨坐标：<=14 张用单环，>14 张自动排成上下双层错落星轨
+        // 展开后的 3D 舒展星轨坐标：<=14 单环，<=24 双层环，>24 三层错落星海环
         let nebulaPos;
         if (total <= 14) {
           const ringAngle = (index / total) * Math.PI * 2;
           const ringRadius = isMobile ? 5.8 : 6.6;
           const ringY = Math.sin(ringAngle * 2) * 0.72 + 0.25;
           nebulaPos = new THREE.Vector3(Math.cos(ringAngle) * ringRadius, ringY, Math.sin(ringAngle) * ringRadius);
-        } else {
+        } else if (total <= 24) {
           const tier = index % 2; // 0=下环, 1=上环
           const tierCount = Math.ceil(total / 2);
           const idxInTier = Math.floor(index / 2);
           const ringAngle = (idxInTier / tierCount) * Math.PI * 2 + tier * (Math.PI / tierCount);
           const ringRadius = (isMobile ? 6.0 : 6.9) + (tier === 0 ? 0.55 : -0.35);
           const ringY = (tier === 0 ? -1.15 : 1.55) + Math.sin(ringAngle * 2) * 0.42;
+          nebulaPos = new THREE.Vector3(Math.cos(ringAngle) * ringRadius, ringY, Math.sin(ringAngle) * ringRadius);
+        } else {
+          const tier = index % 3; // 0=下环, 1=中环, 2=上环
+          const tierCount = Math.ceil(total / 3);
+          const idxInTier = Math.floor(index / 3);
+          const ringAngle = (idxInTier / tierCount) * Math.PI * 2 + tier * ((Math.PI * 2) / (tierCount * 3));
+          const baseR = isMobile ? 6.1 : 7.0;
+          const ringRadius = baseR + (tier === 1 ? 0.75 : (tier === 0 ? 0.2 : -0.45));
+          const tierYs = [-2.05, 0.35, 2.7];
+          const ringY = tierYs[tier] + Math.sin(ringAngle * 2) * 0.32;
           nebulaPos = new THREE.Vector3(Math.cos(ringAngle) * ringRadius, ringY, Math.sin(ringAngle) * ringRadius);
         }
 
@@ -4141,6 +4270,9 @@
       const modalPhotoVideo = document.getElementById('modalPhotoVideo');
       const modalLiveBadge = document.getElementById('modalLiveBadge');
       const btnLiveSound = document.getElementById('btnLiveSound');
+      const btnSlidePrev = document.getElementById('btnSlidePrev');
+      const btnSlideNext = document.getElementById('btnSlideNext');
+      const modalSlideDots = document.getElementById('modalSlideDots');
       const modalPhotoDate = document.getElementById('modalPhotoDate');
       const modalPhotoCounter = document.getElementById('modalPhotoCounter');
       const modalPhotoCaption = document.getElementById('modalPhotoCaption');
@@ -4149,6 +4281,13 @@
       const btnNextPhoto = document.getElementById('btnNextPhoto');
 
       let bgmPausedByVideo = false;
+      let currentSlideIndex = 0;
+
+      function getMemorySlides(mem) {
+        if (Array.isArray(mem.items) && mem.items.length > 0) return mem.items;
+        if (mem.video) return [{ type: 'live', image: mem.image, video: mem.video }];
+        return [{ type: 'photo', image: mem.image }];
+      }
 
       function stopLiveVideoAndRestoreBgm() {
         modalPhotoVideo.pause();
@@ -4189,16 +4328,20 @@
         stopLiveVideoAndRestoreBgm();
         currentModalIndex = ((currentModalIndex % total) + total) % total;
         const mem = memories[currentModalIndex];
+        const slides = getMemorySlides(mem);
+        currentSlideIndex = Math.max(0, Math.min(slides.length - 1, currentSlideIndex));
+        const slide = slides[currentSlideIndex];
 
-        if (mem.video) {
+        if (slide && slide.video) {
           modalPhotoImg.classList.add('hidden');
           modalPhotoVideo.classList.remove('hidden');
           modalLiveBadge.classList.remove('hidden');
           btnLiveSound.classList.remove('hidden');
-          modalPhotoVideo.poster = getMemoryPreviewDataUrl(mem);
-          if (modalPhotoVideo.getAttribute('data-src-id') !== mem.id) {
-            modalPhotoVideo.src = mem.video;
-            modalPhotoVideo.setAttribute('data-src-id', mem.id);
+          modalPhotoVideo.poster = slide.image || getMemoryPreviewDataUrl(mem);
+          const slideKey = `${mem.id}_${currentSlideIndex}`;
+          if (modalPhotoVideo.getAttribute('data-src-id') !== slideKey) {
+            modalPhotoVideo.src = slide.video;
+            modalPhotoVideo.setAttribute('data-src-id', slideKey);
           }
           modalPhotoVideo.currentTime = 0;
           modalPhotoVideo.muted = true;
@@ -4208,11 +4351,34 @@
           modalLiveBadge.classList.add('hidden');
           btnLiveSound.classList.add('hidden');
           modalPhotoImg.classList.remove('hidden');
-          modalPhotoImg.src = getMemoryPreviewDataUrl(mem);
+          modalPhotoImg.src = (slide && slide.image) ? slide.image : getMemoryPreviewDataUrl(mem);
+        }
+
+        // 多图回忆内部小圆点与左右轻箭头
+        const hasMulti = slides.length > 1;
+        btnSlidePrev.classList.toggle('hidden', !hasMulti || currentSlideIndex === 0);
+        btnSlideNext.classList.toggle('hidden', !hasMulti || currentSlideIndex === slides.length - 1);
+        modalSlideDots.classList.toggle('hidden', !hasMulti);
+        if (hasMulti) {
+          modalSlideDots.innerHTML = '';
+          slides.forEach((_, sIdx) => {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'slide-dot' + (sIdx === currentSlideIndex ? ' active' : '');
+            dot.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              currentSlideIndex = sIdx;
+              renderPhotoModalContent();
+              audioEngine.playChime('soft');
+            });
+            modalSlideDots.appendChild(dot);
+          });
         }
 
         modalPhotoDate.textContent = mem.date || '2026';
-        modalPhotoCounter.textContent = `${currentModalIndex + 1} / ${total}`;
+        modalPhotoCounter.textContent = hasMulti
+          ? `回忆 ${currentModalIndex + 1}/${total} · 第${currentSlideIndex + 1}/${slides.length}张`
+          : `回忆 ${currentModalIndex + 1} / ${total}`;
         modalPhotoCaption.textContent = mem.caption || '';
 
         const descText = (mem.description || '').trim();
@@ -4224,19 +4390,20 @@
         viewedIds.add(mem.id);
         updateProgressUI();
 
-        // 当全部照片看完，或浏览到最后一张时，右按钮变身醒目金色「打开邀请函」
-        const isLast = currentModalIndex === total - 1;
-        if (isLast || viewedIds.size >= total) {
-          btnNextPhoto.textContent = isLast ? '💌 还有一封给你的信 →' : '下一张 →';
-          btnNextPhoto.classList.toggle('invite-ready', isLast);
+        // 当浏览到最后一段回忆的最后一张图时，右按钮变身醒目金色「打开邀请函」
+        const isVeryLast = (currentModalIndex === total - 1) && (currentSlideIndex === slides.length - 1);
+        if (isVeryLast) {
+          btnNextPhoto.textContent = '💌 还有一封给你的信 →';
+          btnNextPhoto.classList.add('invite-ready');
         } else {
-          btnNextPhoto.textContent = '下一张 →';
+          btnNextPhoto.textContent = hasMulti && currentSlideIndex < slides.length - 1 ? '本段下一张 →' : '下一段回忆 →';
           btnNextPhoto.classList.remove('invite-ready');
         }
       }
 
-      function openPhotoModal(index) {
+      function openPhotoModal(index, slideIdx = 0) {
         currentModalIndex = index;
+        currentSlideIndex = slideIdx;
         renderPhotoModalContent();
         photoModal.classList.add('open');
         audioEngine.playChime('soft');
@@ -4251,15 +4418,46 @@
         }
       }
 
+      btnSlidePrev.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (currentSlideIndex > 0) {
+          currentSlideIndex -= 1;
+          renderPhotoModalContent();
+          audioEngine.playChime('soft');
+        }
+      });
+
+      btnSlideNext.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const slides = getMemorySlides(memories[currentModalIndex]);
+        if (currentSlideIndex < slides.length - 1) {
+          currentSlideIndex += 1;
+          renderPhotoModalContent();
+          audioEngine.playChime('soft');
+        }
+      });
+
       btnPrevPhoto.addEventListener('click', (e) => {
         e.stopPropagation();
-        currentModalIndex -= 1;
+        if (currentSlideIndex > 0) {
+          currentSlideIndex -= 1;
+        } else {
+          currentModalIndex = (currentModalIndex - 1 + memories.length) % memories.length;
+          currentSlideIndex = getMemorySlides(memories[currentModalIndex]).length - 1;
+        }
         renderPhotoModalContent();
         audioEngine.playChime('soft');
       });
 
       btnNextPhoto.addEventListener('click', (e) => {
         e.stopPropagation();
+        const slides = getMemorySlides(memories[currentModalIndex]);
+        if (currentSlideIndex < slides.length - 1) {
+          currentSlideIndex += 1;
+          renderPhotoModalContent();
+          audioEngine.playChime('soft');
+          return;
+        }
         if (currentModalIndex === memories.length - 1) {
           // 顺着看完最后一张 -> 丝滑直达圣诞晚餐邀请函！
           memories.forEach((m) => viewedIds.add(m.id));
@@ -4270,6 +4468,7 @@
           return;
         }
         currentModalIndex += 1;
+        currentSlideIndex = 0;
         renderPhotoModalContent();
         audioEngine.playChime('soft');
       });
@@ -4702,21 +4901,153 @@
         onZoom: (delta) => { orbit.targetRadius = Math.max(8.5, Math.min(26, orbit.targetRadius + delta)); }
       });
 
-      // 点击开场封面「✨ 开启圣诞树」：开启柔和音乐 + 触发 2 秒聚树入场动画
+      // ===================================================================
+      // 15. 加密礼盒后台静默预载 & 专属暗号 AES-256-GCM 本地解密
+      // ===================================================================
+      const passcodeWrap = document.getElementById('passcodeWrap');
+      const passcodeInput = document.getElementById('passcodeInput');
+      const coverErrorMsg = document.getElementById('coverErrorMsg');
+      const hasEncryptedBundle = !!(window.__EMBEDDED_ENC_B64__ || appConfig.encryptedBundleUrl);
+      let encryptedBytesPromise = null;
+      let isGiftUnlocked = !hasEncryptedBundle;
+
+      if (hasEncryptedBundle) {
+        passcodeWrap.classList.remove('hidden');
+        passcodeInput.placeholder = appConfig.passcodePrompt || '输入你的专属小名';
+        // 后台静默预载 memories.enc，输入暗号的几秒内即已拉取完毕
+        encryptedBytesPromise = (async () => {
+          if (window.__EMBEDDED_ENC_B64__) {
+            const bin = atob(window.__EMBEDDED_ENC_B64__);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            return bytes;
+          }
+          const resp = await fetch(appConfig.encryptedBundleUrl + '?v=20261219');
+          if (!resp.ok) throw new Error('fetch failed');
+          return new Uint8Array(await resp.arrayBuffer());
+        })().catch(() => null);
+      }
+
+      async function decryptGiftWithPasscode(passcode) {
+        const encBytes = await encryptedBytesPromise;
+        if (!encBytes || encBytes.length < 44) {
+          throw new Error('BUNDLE_UNAVAILABLE');
+        }
+        const salt = encBytes.slice(0, 16);
+        const iv = encBytes.slice(16, 28);
+        const cipherAndTag = encBytes.slice(28);
+        const enc = new TextEncoder();
+        const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(passcode.trim()), 'PBKDF2', false, ['deriveKey']);
+        const aesKey = await crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt, iterations: 120000, hash: 'SHA-256' },
+          keyMaterial,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['decrypt']
+        );
+        const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, aesKey, cipherAndTag);
+        return JSON.parse(new TextDecoder().decode(plainBuf));
+      }
+
+      function hydrateDecryptedPayload(payload) {
+        const photosMap = (payload.media && payload.media.photos) || {};
+        const videosMap = (payload.media && payload.media.videos) || {};
+        if (payload.title) appConfig.title = payload.title;
+        if (payload.subtitle) appConfig.subtitle = payload.subtitle;
+        if (payload.invitation) appConfig.invitation = { ...appConfig.invitation, ...payload.invitation };
+        if (payload.defaultWish && currentWish === DEFAULT_CONFIG.defaultWish) {
+          currentWish = payload.defaultWish;
+        }
+        if (Array.isArray(payload.memories) && payload.memories.length > 0) {
+          memories = payload.memories.map((m) => {
+            const coverImg = m.coverRef ? (photosMap[m.coverRef] || '') : (m.image || '');
+            const expandedItems = Array.isArray(m.items)
+              ? m.items.map((it) => ({
+                  type: it.type || 'photo',
+                  image: it.imageRef ? (photosMap[it.imageRef] || '') : (it.image || ''),
+                  ...(it.videoRef || it.video ? { video: it.videoRef ? (videosMap[it.videoRef] || '') : it.video } : {})
+                }))
+              : [{ type: m.video ? 'live' : 'photo', image: coverImg, ...(m.video ? { video: m.video } : {}) }];
+            return {
+              id: m.id,
+              date: m.date,
+              caption: m.caption,
+              description: m.description || '',
+              image: coverImg,
+              hasLive: !!(m.hasLive || expandedItems.some((x) => x.video)),
+              items: expandedItems
+            };
+          });
+        }
+        viewedIds.clear();
+        inviteUnlocked = false;
+        inviteAutoShown = false;
+        applyTextAndModeUI();
+        rebuildPhotoCards();
+      }
+
+      // 点击开场封面「✨ 开启圣诞树」：同步解锁音乐 + AES-256 解密全部回忆 + 触发 2 秒聚树动画
       let introElapsed = 0;
-      btnCoverStart.addEventListener('click', () => {
+      let isUnlocking = false;
+
+      async function handleCoverUnlock() {
+        if (isUnlocking) return;
+
+        // 1. 先在用户点击同步栈里启动音乐，确保 iOS Safari/微信拿到媒体播放权限
+        const startedAudioNow = !audioEngine.isPlaying;
+        if (startedAudioNow) {
+          audioEngine.start();
+          updateMusicButtonUI();
+        }
+
+        if (hasEncryptedBundle && !isGiftUnlocked) {
+          const code = (passcodeInput.value || '').trim();
+          if (!code) {
+            if (startedAudioNow) audioEngine.stop();
+            coverErrorMsg.textContent = '先输入你的专属小名再开启呀 ✨';
+            passcodeInput.classList.remove('shake');
+            void passcodeInput.offsetWidth;
+            passcodeInput.classList.add('shake');
+            passcodeInput.focus();
+            return;
+          }
+          isUnlocking = true;
+          btnCoverStart.textContent = '✨ 正在为你点亮回忆...';
+          coverErrorMsg.textContent = '';
+          try {
+            const payload = await decryptGiftWithPasscode(code);
+            hydrateDecryptedPayload(payload);
+            isGiftUnlocked = true;
+          } catch (err) {
+            isUnlocking = false;
+            btnCoverStart.textContent = appConfig.coverButton || '✨ 开启圣诞树';
+            if (startedAudioNow) audioEngine.stop();
+            if (err && err.message === 'BUNDLE_UNAVAILABLE') {
+              coverErrorMsg.textContent = '回忆包还在加载或需要联网/本地服务器打开，请稍候重试';
+            } else {
+              coverErrorMsg.textContent = '再想想，我平时最常叫你的专属小名呀 ✨';
+            }
+            passcodeInput.classList.remove('shake');
+            void passcodeInput.offsetWidth;
+            passcodeInput.classList.add('shake');
+            passcodeInput.focus();
+            return;
+          }
+          isUnlocking = false;
+          btnCoverStart.textContent = appConfig.coverButton || '✨ 开启圣诞树';
+        }
+
         coverOverlay.classList.add('cover-hidden');
         introStarted = true;
         introElapsed = 0;
         treeShaderUniforms.uIntro.value = 0;
         topHeader.classList.add('visible');
         bottomDockWrap.classList.add('visible');
+      }
 
-        // 首次进入点击开场礼盒后自动开启柔和圣诞钢琴曲
-        if (!audioEngine.isPlaying) {
-          audioEngine.start();
-          updateMusicButtonUI();
-        }
+      btnCoverStart.addEventListener('click', handleCoverUnlock);
+      passcodeInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleCoverUnlock();
       });
 
       // 顶部进度胶囊：防迷路核心入口（自动打开下一张未看照片，全部看完后直达邀请函）
