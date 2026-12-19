@@ -1887,39 +1887,51 @@
         this.bgmUrl = null;
         this.onStateChange = null;
 
-        // 《Jingle Bells》温暖 C 大调双声部编排：[主旋律音高(Hz), 伴奏和弦音高数组, 拍数]
+        // 欢快明亮圣诞串烧：《Jingle Bells》+《We Wish You a Merry Christmas》
+        // 格式：[主旋律音高(Hz), 低音根音(Hz), 轻快跳跃和弦数组, 拍数, 是否敲响雪橇铃(0/1/2)]
         const N = {
           C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, B3: 246.94,
           C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
-          C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00
+          C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77,
+          C6: 1046.50, D6: 1174.66, E6: 1318.51, F6: 1396.91, G6: 1567.98
         };
-        const Cmaj = [N.C4, N.E4, N.G4];
-        const Fmaj = [N.F3, N.A3, N.C4];
-        const G7 = [N.G3, N.B3, N.D4];
-        const Dm7 = [N.D3, N.F3, N.A3];
+        const Cch = [N.E4, N.G4, N.C5];
+        const Fch = [N.F4, N.A4, N.C5];
+        const Gch = [N.D4, N.G4, N.B4];
+        const Amch = [N.E4, N.A4, N.C5];
+        const Dmch = [N.F4, N.A4, N.D5];
 
         this.sequence = [
-          // Jingle bells, jingle bells
-          [N.E5, Cmaj, 1], [N.E5, null, 1], [N.E5, [N.C4, N.G4], 2],
-          [N.E5, Cmaj, 1], [N.E5, null, 1], [N.E5, [N.C4, N.G4], 2],
-          // Jingle all the way
-          [N.E5, Cmaj, 1], [N.G5, null, 1], [N.C5, [N.E4, N.G4], 1.5], [N.D5, null, 0.5],
-          [N.E5, Cmaj, 3.5], [0, null, 0.5],
-          // Oh what fun it is to ride
-          [N.F5, Fmaj, 1], [N.F5, null, 1], [N.F5, [N.A3, N.C4], 1.5], [N.F5, null, 0.5],
-          [N.F5, Cmaj, 1], [N.E5, null, 1], [N.E5, [N.C4, N.G4], 1], [N.E5, null, 0.5], [N.E5, null, 0.5],
-          // In a one-horse open sleigh
-          [N.E5, Dm7, 1], [N.D5, null, 1], [N.D5, [N.F3, N.A3], 1], [N.E5, null, 1],
-          [N.D5, G7, 2], [N.G5, [N.B3, N.D4], 2],
-          // Repeat chorus ending
-          [N.E5, Cmaj, 1], [N.E5, null, 1], [N.E5, [N.C4, N.G4], 2],
-          [N.E5, Cmaj, 1], [N.E5, null, 1], [N.E5, [N.C4, N.G4], 2],
-          [N.E5, Cmaj, 1], [N.G5, null, 1], [N.C5, [N.E4, N.G4], 1.5], [N.D5, null, 0.5],
-          [N.E5, Cmaj, 3.5], [0, null, 0.5],
-          [N.F5, Fmaj, 1], [N.F5, null, 1], [N.F5, [N.A3, N.C4], 1.5], [N.F5, null, 0.5],
-          [N.F5, Cmaj, 1], [N.E5, null, 1], [N.E5, [N.C4, N.G4], 1], [N.E5, null, 0.5], [N.E5, null, 0.5],
-          [N.G5, G7, 1], [N.G5, null, 1], [N.F5, [N.B3, N.D4], 1], [N.D5, null, 1],
-          [N.C5, Cmaj, 3.5], [0, null, 1.5]
+          // === 第一段：欢快跳跃版《Jingle Bells》（132 BPM）===
+          [N.E5, N.C4, null, 1, 2], [N.E5, 0, Cch, 1, 1], [N.E5, N.G3, Cch, 2, 2],
+          [N.E5, N.C4, null, 1, 2], [N.E5, 0, Cch, 1, 1], [N.E5, N.G3, Cch, 2, 2],
+          [N.E5, N.C4, null, 1, 2], [N.G5, 0, Cch, 1, 1], [N.C5, N.G3, Cch, 1.5, 2], [N.D5, 0, null, 0.5, 0],
+          [N.E5, N.C4, Cch, 2, 2], [0, N.G3, Cch, 2, 1],
+
+          [N.F5, N.F3, null, 1, 2], [N.F5, 0, Fch, 1, 1], [N.F5, N.C4, Fch, 1.5, 2], [N.F5, 0, null, 0.5, 0],
+          [N.F5, N.C4, null, 1, 2], [N.E5, 0, Cch, 1, 1], [N.E5, N.G3, Cch, 1, 2], [N.E5, 0, null, 0.5, 1], [N.E5, 0, null, 0.5, 0],
+          [N.E5, N.D3, Dmch, 1, 2], [N.D5, 0, Dmch, 1, 1], [N.D5, N.A3, Dmch, 1, 2], [N.E5, 0, null, 1, 1],
+          [N.D5, N.G3, Gch, 2, 2], [N.G5, N.G3, Gch, 2, 2],
+
+          [N.E5, N.C4, null, 1, 2], [N.E5, 0, Cch, 1, 1], [N.E5, N.G3, Cch, 2, 2],
+          [N.E5, N.C4, null, 1, 2], [N.E5, 0, Cch, 1, 1], [N.E5, N.G3, Cch, 2, 2],
+          [N.E5, N.C4, null, 1, 2], [N.G5, 0, Cch, 1, 1], [N.C5, N.G3, Cch, 1.5, 2], [N.D5, 0, null, 0.5, 0],
+          [N.E5, N.C4, Cch, 2, 2], [0, N.G3, Cch, 2, 1],
+
+          [N.F5, N.F3, null, 1, 2], [N.F5, 0, Fch, 1, 1], [N.F5, N.C4, Fch, 1.5, 2], [N.F5, 0, null, 0.5, 0],
+          [N.F5, N.C4, null, 1, 2], [N.E5, 0, Cch, 1, 1], [N.E5, N.G3, Cch, 1, 2], [N.E5, 0, null, 0.5, 1], [N.E5, 0, null, 0.5, 0],
+          [N.G5, N.G3, Gch, 1, 2], [N.G5, 0, Gch, 1, 1], [N.F5, N.G3, Gch, 1, 2], [N.D5, 0, Gch, 1, 1],
+          [N.C5, N.C4, Cch, 3, 2], [N.G5, 0, null, 1, 1],
+
+          // === 第二段：清脆明亮《We Wish You a Merry Christmas》===
+          [N.C6, N.C4, Cch, 1, 2], [N.C6, 0, null, 0.5, 1], [N.D6, 0, null, 0.5, 0], [N.C6, 0, Cch, 0.5, 1], [N.B5, 0, null, 0.5, 0],
+          [N.A5, N.F3, Fch, 1, 2], [N.A5, 0, Fch, 1, 1], [N.A5, 0, Fch, 1, 1],
+          [N.D6, N.D3, Dmch, 1, 2], [N.D6, 0, null, 0.5, 1], [N.E6, 0, null, 0.5, 0], [N.D6, 0, Dmch, 0.5, 1], [N.C6, 0, null, 0.5, 0],
+          [N.B5, N.G3, Gch, 1, 2], [N.G5, 0, Gch, 1, 1], [N.G5, 0, Gch, 1, 1],
+          [N.E6, N.C4, Cch, 1, 2], [N.E6, 0, null, 0.5, 1], [N.F6, 0, null, 0.5, 0], [N.E6, 0, Cch, 0.5, 1], [N.D6, 0, null, 0.5, 0],
+          [N.C6, N.A3, Amch, 1, 2], [N.A5, 0, Amch, 1, 1], [N.G5, 0, null, 0.5, 1], [N.G5, 0, null, 0.5, 0],
+          [N.A5, N.F3, Fch, 1, 2], [N.D6, N.G3, Gch, 1, 1], [N.B5, 0, Gch, 1, 1],
+          [N.C6, N.C4, Cch, 3, 2], [0, N.G3, Cch, 1, 1]
         ];
 
         // 启动时预先离线生成 WAV 内存音频，确保用户轻点按钮瞬间可同步调用 play()（iOS 强制要求）
@@ -1927,66 +1939,121 @@
       }
 
       synthesizeWavBuffer() {
-        const sampleRate = 22050;
-        const beatSec = 0.36;
+        const sampleRate = 32000;
+        const beatSec = 0.228; // ~132 BPM 轻快欢乐圣诞节奏
         let totalBeats = 0;
-        for (let i = 0; i < this.sequence.length; i++) totalBeats += this.sequence[i][2];
+        for (let i = 0; i < this.sequence.length; i++) totalBeats += this.sequence[i][3];
         const totalSamples = Math.ceil(totalBeats * beatSec * sampleRate);
         const dry = new Float32Array(totalSamples);
 
-        const addNote = (startSec, freq, durSec, amp) => {
+        // 1. 清亮水晶钢片琴 / 八音盒主旋律（逐点递推乘法，合成极速不卡顿）
+        const addCelesta = (startSec, freq, durSec, amp) => {
           if (!freq) return;
           const startIdx = Math.floor(startSec * sampleRate);
-          const len = Math.floor((durSec + 0.35) * sampleRate);
-          const twoPiF = Math.PI * 2 * freq;
-          const decayRate = 2.8 / Math.max(0.35, durSec);
-          const attackSec = 0.012;
+          const len = Math.floor((durSec + 0.36) * sampleRate);
+          const wStep = (Math.PI * 2 * freq) / sampleRate;
+          const attackLen = Math.max(1, Math.floor(0.004 * sampleRate));
+          const dec1 = Math.exp(-(3.2 / Math.max(0.28, durSec)) / sampleRate);
+          const dec2 = Math.exp(-4.2 / sampleRate);
+          const dec3 = Math.exp(-7.5 / sampleRate);
+          const dec4 = Math.exp(-11.0 / sampleRate);
+          let e1 = 1.0, e2 = 0.34, e3 = 0.16, e4 = 0.10;
           for (let k = 0; k < len; k++) {
-            const dt = k / sampleRate;
-            const env = (dt < attackSec ? (dt / attackSec) : 1.0) * Math.exp(-dt * decayRate);
-            if (dt > attackSec && env < 0.0005) break;
-            // 温暖电钢 / 八音盒泛音叠加
-            const s1 = Math.sin(twoPiF * dt);
-            const s2 = Math.sin(twoPiF * 2 * dt) * Math.exp(-dt * 4.5);
-            const s3 = Math.sin(twoPiF * 3 * dt) * Math.exp(-dt * 8.0);
-            const s4 = Math.sin(twoPiF * 4 * dt) * Math.exp(-dt * 12.0);
-            const sample = (s1 * 0.72 + s2 * 0.22 + s3 * 0.08 + s4 * 0.03) * env * amp;
-            dry[(startIdx + k) % totalSamples] += sample;
+            const att = k < attackLen ? (k / attackLen) : 1.0;
+            const env = att * e1;
+            if (k >= attackLen && env < 0.0015) break;
+            const ph = wStep * k;
+            const s = (Math.sin(ph) * 0.62 + Math.sin(ph * 2) * e2 + Math.sin(ph * 3) * e3 + Math.sin(ph * 4) * e4) * env * amp;
+            dry[(startIdx + k) % totalSamples] += s;
+            e1 *= dec1; e2 *= dec2; e3 *= dec3; e4 *= dec4;
+          }
+        };
+
+        // 2. 轻快跳跃的钢琴伴奏（短促弹跳感，绝不拖沓浑浊）
+        const addPianoBounce = (startSec, freq, durSec, amp) => {
+          if (!freq) return;
+          const startIdx = Math.floor(startSec * sampleRate);
+          const len = Math.floor((durSec + 0.16) * sampleRate);
+          const wStep = (Math.PI * 2 * freq) / sampleRate;
+          const attackLen = Math.max(1, Math.floor(0.006 * sampleRate));
+          const dec1 = Math.exp(-(5.4 / Math.max(0.22, durSec)) / sampleRate);
+          const dec2 = Math.exp(-7.0 / sampleRate);
+          let e1 = 1.0, e2 = 0.26;
+          for (let k = 0; k < len; k++) {
+            const att = k < attackLen ? (k / attackLen) : 1.0;
+            const env = att * e1;
+            if (k >= attackLen && env < 0.002) break;
+            const ph = wStep * k;
+            const s = (Math.sin(ph) * 0.74 + Math.sin(ph * 2) * e2) * env * amp;
+            dry[(startIdx + k) % totalSamples] += s;
+            e1 *= dec1; e2 *= dec2;
+          }
+        };
+
+        // 3. 轻盈细碎圣诞雪橇铃铛声（纯金属泛音清脆闪烁，不刺耳）
+        const bellSteps = [4186, 4978, 5820, 6645, 7458, 8372].map((f) => (Math.PI * 2 * f) / sampleRate);
+        const addSleighBell = (startSec, amp) => {
+          const startIdx = Math.floor(startSec * sampleRate);
+          const len = Math.floor(0.12 * sampleRate);
+          const attackLen = Math.max(1, Math.floor(0.003 * sampleRate));
+          const dec = Math.exp(-28.0 / sampleRate);
+          let e = 1.0;
+          for (let k = 0; k < len; k++) {
+            const env = (k < attackLen ? (k / attackLen) : 1.0) * e;
+            if (k >= attackLen && env < 0.002) break;
+            let sum = 0;
+            for (let p = 0; p < bellSteps.length; p++) {
+              sum += Math.sin(bellSteps[p] * k + p * 1.1);
+            }
+            dry[(startIdx + k) % totalSamples] += (sum / bellSteps.length) * env * amp;
+            e *= dec;
           }
         };
 
         let cursorSec = 0;
         for (let i = 0; i < this.sequence.length; i++) {
-          const [melody, chord, beats] = this.sequence[i];
+          const [melody, bass, chord, beats, bell] = this.sequence[i];
+          const dur = beats * beatSec;
           if (melody) {
-            addNote(cursorSec, melody, Math.max(0.55, beats * beatSec * 1.45), 0.42);
+            addCelesta(cursorSec, melody, Math.max(0.28, dur * 1.15), 0.44);
+            // 若主旋律在第五八度，叠加极轻柔的高八度水晶泛音增添梦幻欢快感
+            if (melody < 920) {
+              addCelesta(cursorSec, melody * 2, Math.max(0.22, dur * 0.85), 0.14);
+            }
+          }
+          if (bass) {
+            addPianoBounce(cursorSec, bass, 0.34, 0.24);
           }
           if (chord) {
             for (let j = 0; j < chord.length; j++) {
-              addNote(cursorSec + j * 0.032, chord[j], 1.15, 0.16);
+              addPianoBounce(cursorSec + j * 0.012, chord[j], 0.26, 0.11);
             }
           }
-          cursorSec += beats * beatSec;
+          if (bell === 2) {
+            addSleighBell(cursorSec, 0.11);
+            if (beats >= 1.5) addSleighBell(cursorSec + beatSec, 0.065);
+          } else if (bell === 1) {
+            addSleighBell(cursorSec, 0.065);
+          }
+          cursorSec += dur;
         }
 
-        // 多抽头柔和冬日音乐厅混响（循环首尾无缝衔接）
+        // 清透短反射亮晶晶回声（避免厚重浑浊）
         const wet = new Float32Array(totalSamples);
-        const d1 = Math.floor(0.19 * sampleRate);
-        const d2 = Math.floor(0.31 * sampleRate);
-        const d3 = Math.floor(0.47 * sampleRate);
+        const d1 = Math.floor(0.14 * sampleRate);
+        const d2 = Math.floor(0.24 * sampleRate);
         let peak = 0.001;
         for (let i = 0; i < totalSamples; i++) {
           const v = dry[i]
-            + dry[(i - d1 + totalSamples) % totalSamples] * 0.22
-            + dry[(i - d2 + totalSamples) % totalSamples] * 0.15
-            + dry[(i - d3 + totalSamples) % totalSamples] * 0.09;
+            + dry[(i - d1 + totalSamples) % totalSamples] * 0.15
+            + dry[(i - d2 + totalSamples) % totalSamples] * 0.08;
           wet[i] = v;
           const av = Math.abs(v);
           if (av > peak) peak = av;
         }
 
-        // 归一化至 0.78，手机扬声器清晰饱满不破音
-        const norm = 0.78 / peak;
+        // 归一化至 0.80，手机扬声器明亮欢快不破音
+        const norm = 0.80 / peak;
         const dataBytes = totalSamples * 2;
         const buffer = new ArrayBuffer(44 + dataBytes);
         const view = new DataView(buffer);
