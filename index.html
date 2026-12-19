@@ -1989,7 +1989,7 @@
     /* =====================================================================
      * 4. 双轨真实圣诞音乐引擎（主背景欢快管弦乐 + 回忆/许愿轻柔钢琴曲自动切换）
      *    - 主背景（main）：《We Wish You》欢快管弦圣诞曲（看圣诞树 / 烟花庆祝时播放）
-     *    - 轻柔轨（gentle）：《Gymnopédie No. 1》安静温柔独奏钢琴（点开照片/许愿/读信时自动切入）
+     *    - 轻柔轨（gentle）：《Silent Night（平安夜）》安静温柔钢琴版（点开照片/许愿/读信时自动切入）
      *    - 使用标准 <audio loop playsinline> 绕开 iPhone 侧边静音键，首次点击同步双轨解锁；
      *      桌面/安卓 650ms 丝滑淡入淡出，iOS 规避只读 volume 直接无缝切轨绝不叠音！
      * ===================================================================== */
@@ -2011,8 +2011,8 @@
           || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
         this.tracks = {
-          main: this.createTrackAudio(window.__EMBEDDED_BGM_MAIN__ || './bgm_main.mp3', this.mainTargetVol),
-          gentle: this.createTrackAudio(window.__EMBEDDED_BGM_GENTLE__ || './bgm_gentle.mp3', this.gentleTargetVol)
+          main: this.createTrackAudio(window.__EMBEDDED_BGM_MAIN__ || './bgm_main.mp3?v=2', this.mainTargetVol),
+          gentle: this.createTrackAudio(window.__EMBEDDED_BGM_GENTLE__ || './bgm_gentle.mp3?v=silentnight', this.gentleTargetVol)
         };
       }
 
